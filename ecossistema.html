@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ecossistema — SET</title>
+<meta name="description" content="Conheça módulo por módulo o ecossistema SET: gestão, monitoramento, avaliação, nutrição, fisioterapia, Scout, TV, Play, Connect, AI, Motion e mais.">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="icon" href="img/set-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/set.css">
+</head>
+<body data-theme="dark">
+<div id="site-top"></div>
+
+<main id="main">
+
+<section class="band band--tight dark" style="padding-top:calc(72px + clamp(44px,6vw,80px))">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="eyebrow">Ecossistema</p>
+      <h2>Um ecossistema. Uma linguagem.</h2>
+      <p class="lead">Cada módulo mantém a marca SET e recebe seu descritor funcional. Toque em um módulo para ver descrição, público, funcionalidades, benefício, plano e estágio de desenvolvimento.</p>
+    </div>
+
+    <div class="eco">
+      <div class="wheel rv" id="wheel" role="group" aria-label="Módulos do ecossistema SET">
+        <div class="wheel__ring"></div>
+        <div class="wheel__ring r2"></div>
+        <div class="wheel__core" aria-hidden="true">
+          <svg viewBox="0 0 705 330"><g fill="#fff"><path d="M 207 78 L 133 78 L 133 70 C 133 59 125 55 107 55 C 89 55 77 60 77 72 C 77 84 92 88 128 96 C 182 108 210 128 210 174 C 210 225 176 250 105 250 C 33 250 0 225 0 175 L 0 158 L 74 158 L 74 175 C 74 188 84 194 105 194 C 126 194 137 188 137 176 C 137 164 122 158 86 150 C 32 138 0 117 0 73 C 0 23 34 0 105 0 C 177 0 207 23 207 64 Z"/><path d="M 222 0 L 402 0 L 402 64 L 296 64 L 296 96 L 386 96 L 386 158 L 296 158 L 296 194 L 402 194 L 402 250 L 222 250 Z"/><path d="M 412 0 L 705 0 L 705 64 L 596 64 L 596 250 L 521 250 L 521 64 L 412 64 Z"/></g></svg>
+        </div>
+      </div>
+
+      <div class="rv" data-d="1">
+        <div class="sheetpanel" id="panel" aria-live="polite"></div>
+        <div class="flex wrapf gap12 mt24" style="align-items:center">
+          <span class="badge badge--live"><i style="width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block"></i> Disponível</span>
+          <span class="badge badge--dev">Em desenvolvimento</span>
+          <span class="badge badge--plan">Planejado</span>
+          <span class="badge badge--tbd">A confirmar</span>
+        </div>
+        <p class="small mt16">Estágio declarado com transparência. Produto planejado não está à venda e pode mudar antes do lançamento.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band paper">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="eyebrow">Lista completa</p>
+      <h2>18 produtos, 5 áreas.</h2>
+      <p class="lead">Mesma informação da roda, em lista — para ler rápido ou imprimir.</p>
+    </div>
+    <div id="module-list"></div>
+  </div>
+</section>
+
+<section class="band dark-2">
+  <div class="wrap tc">
+    <h2 style="max-width:24ch;margin-inline:auto">Pronto para ver funcionando?</h2>
+    <p class="lead" style="margin:18px auto 0">As demonstrações abrem sem cadastro e usam apenas dados fictícios.</p>
+    <div class="flex gap12 wrapf" style="justify-content:center;margin-top:30px">
+      <a class="btn btn--white" href="modulos.html">Experimentar os módulos <span class="arw">→</span></a>
+      <a class="btn btn--ghost" href="planos.html">Ver planos</a>
+    </div>
+  </div>
+</section>
+
+</main>
+<div id="site-foot"></div>
+
+<script src="js/set-core.js"></script>
+<script>
+(function(){
+  const S = window.SET;
+  const wheel = S.$('#wheel'), panel = S.$('#panel');
+  const mods = S.MODULES;
+
+  // posiciona os nós: dois anéis
+  const inner = mods.slice(0, 9), outer = mods.slice(9);  function place(list, radiusPct, startDeg, stagger){
+    list.forEach((m, i) => {
+      const ang = (startDeg + (360 / list.length) * i) * Math.PI / 180;
+      const r = radiusPct + (stagger ? (i % 2 ? 6.5 : -6.5) : 0);
+      const x = 50 + Math.cos(ang) * r;
+      const y = 50 + Math.sin(ang) * r * .96;
+      const b = document.createElement('button');
+      b.className = 'node';
+      b.type = 'button';
+      b.dataset.id = m.id;
+      b.dataset.st = m.st;
+      b.style.left = x + '%';
+      b.style.top = y + '%';
+      b.setAttribute('aria-pressed', 'false');
+      const SHORT = {'Gestão esportiva':'Gestão','Avaliação física':'Avaliação','Monitoramento':'Carga','Fisioterapia':'Fisio','Nutrição':'Nutri','Jump Pro 2':'Jump Pro 2','SET Jump Pro 2':'Jump Pro 2','SET Student':'Student','SET Profissional':'Profissional'};
+      b.innerHTML = `<i></i>${SHORT[m.n] || m.n.replace('SET ','')}`;
+      b.addEventListener('click', () => show(m.id));
+      wheel.appendChild(b);
+    });
+  }
+  place(inner, 30, -90, false);
+  place(outer, 44, -78, false);
+
+  function show(id){
+    const m = mods.find(x => x.id === id) || mods[0];
+    S.$$('.node', wheel).forEach(n => n.setAttribute('aria-pressed', String(n.dataset.id === m.id)));
+    const st = S.ST[m.st];
+    panel.innerHTML = `
+      <div class="flex between center gap12 wrapf">
+        <span class="badge ${st.c}">${st.t}</span>
+        <span class="small" style="opacity:.7">${m.grp}${m.exp ? ' · experimental' : ''}</span>
+      </div>
+      <h3>${m.n}</h3>
+      <p class="lead" style="font-size:15.5px">${m.d}</p>
+      <dl class="kv">
+        <dt>Público</dt><dd>${m.aud}</dd>
+        <dt>Plano</dt><dd>${m.plan}</dd>
+        <dt>Estágio</dt><dd>${st.d}</dd>
+      </dl>
+      <ul class="marks" style="margin-top:18px">${m.f.map(f=>`<li>${f}</li>`).join('')}</ul>
+      <p class="small" style="margin-top:16px">${m.b}</p>
+      ${m.demo ? `<div class="mt24"><a class="btn btn--white btn--sm" href="${m.demo}">Abrir demonstração <span class="arw">→</span></a></div>`
+               : `<p class="small" style="margin-top:16px;opacity:.7">Sem demonstração pública nesta etapa.</p>`}
+    `;
+  }
+  show(mods[0].id);
+
+  // lista completa
+  const groups = {};
+  mods.forEach(m => (groups[m.grp] = groups[m.grp] || []).push(m));
+  S.$('#module-list').innerHTML = Object.entries(groups).map(([g, list]) => `
+    <div class="rv" style="margin-bottom:clamp(24px,3vw,40px)">
+      <h3 style="margin-bottom:16px">${g}</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Produto</th><th>O que faz</th><th>Estágio</th><th>Plano</th></tr></thead>
+          <tbody>
+            ${list.map(m=>`<tr>
+              <td><b>${m.n}</b></td>
+              <td style="max-width:46ch">${m.d}</td>
+              <td><span class="badge ${S.ST[m.st].c}">${S.ST[m.st].t}</span></td>
+              <td class="small">${m.plan}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`).join('');
+
+  const io = new IntersectionObserver(en=>en.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});
+  S.$$('.rv:not(.in)').forEach(el=>io.observe(el));
+})();
+</script>
+</body>
+</html>
