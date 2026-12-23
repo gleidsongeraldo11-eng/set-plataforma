@@ -68,7 +68,7 @@
     <div class="sec-head rv">
       <p class="eyebrow">Interesse</p>
       <h2>Quero participar.</h2>
-      <p class="lead">Preencha e a sua manifestação fica registrada no painel administrativo do protótipo. Nada vai para o app oficial.</p>
+      <p class="lead">Preencha e a sua inscrição é enviada para a equipe do SET pelo e-mail setinteligenciaesportiva@gmail.com.</p>
     </div>
 
     <div id="ambform-wrap" class="rv" style="max-width:640px">
@@ -142,7 +142,26 @@
 (function(){
   const S = window.SET;
 
-  S.$('#ambform').addEventListener('submit', e=>{
+  // Envio real das inscrições para o e-mail do SET (FormSubmit, sem backend).
+  const FS_MAIL = 'setinteligenciaesportiva@gmail.com';
+  const FS_URL = 'https://formsubmit.co/ajax/' + FS_MAIL;
+  async function fsSend(data){
+    const r = await fetch(FS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(Object.assign({ _captcha: 'false', _template: 'table' }, data))
+    });
+    if (!r.ok) throw new Error('http ' + r.status);
+    const j = await r.json().catch(function(){ return {}; });
+    if (String(j.success) === 'false') throw new Error('recusado');
+    return j;
+  }
+  function fallbackLinks(name, email, resumo){
+    const txt = 'Olá! Sou ' + name + ' (' + email + '). Quero me inscrever no SET. ' + resumo;
+    return 'https://wa.me/5584920079552?text=' + encodeURIComponent(txt);
+  }
+
+  S.$('#ambform').addEventListener('submit', async e=>{
     e.preventDefault();
     const name = S.$('#a-name').value.trim();
     const email = S.$('#a-email').value.trim();
@@ -152,26 +171,52 @@
     if (why.length < 10) { S.toast('Conte um pouco mais sobre o motivo da participação.'); return; }
     if (!S.$('#a-terms').checked) { S.toast('Marque o aceite para enviar.'); return; }
 
+    const sport = S.$('#a-sport').value, role = S.$('#a-role').value;
+    const slot = S.$('#a-slot').value, link = S.$('#a-link').value.trim();
+
     const all = S.store.get('ambassadors', []);
-    all.push({
-      name, email, why,
-      sport: S.$('#a-sport').value, role: S.$('#a-role').value,
-      slot: S.$('#a-slot').value, link: S.$('#a-link').value.trim(),
-      at: new Date().toISOString(), status:'nova'
-    });
+    all.push({ name, email, why, sport, role, slot, link, at: new Date().toISOString(), status:'nova' });
     S.store.set('ambassadors', all);
 
-    S.$('#ambform').hidden = true;
+    const btn = S.$('#ambform').querySelector('button[type=submit]');
+    const rotulo = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Enviando...'; }
+
     const ok = S.$('#ambok');
-    ok.hidden = false;
-    ok.innerHTML = `<div style="border:1px solid rgba(10,10,10,.14);border-radius:var(--r-l);padding:clamp(22px,3vw,34px)">
-      <span class="badge badge--live">inscrição registrada</span>
-      <h3 style="margin:14px 0 8px">Obrigado, ${S.esc(name)}.</h3>
-      <p class="small">Você manifestou interesse na vaga ${S.$('#a-slot') ? '' : ''}${S.esc(S.store.get('ambassadors',[]).slice(-1)[0].slot.toLowerCase())} do programa inicial de embaixadores.</p>
-      <p class="small mt16">A inscrição ficou registrada neste navegador e aparece no painel administrativo do protótipo. Entraremos em contato pelo e-mail informado quando o programa for aberto.</p>
-      <p class="small mt16" style="opacity:.7">Lembrando: nenhum benefício, patrocínio ou remuneração está aprovado nesta etapa.</p>
-    </div>`;
-    S.toast('Inscrição registrada nesta demonstração.');
+    const resumo = 'Modalidade: ' + sport + ' · Sou: ' + role + ' · Vaga: ' + slot + '. Motivo: ' + why;
+
+    try {
+      await fsSend({
+        _subject: 'SET · Programa de embaixadores — ' + name,
+        _replyto: email,
+        Formulario: 'Programa de embaixadores',
+        Nome: name, 'E-mail': email, Modalidade: sport, 'Sou': role,
+        'Categoria de vaga': slot, 'Perfil ou equipe': link || '(não informado)',
+        'Por que quer participar': why,
+        'Enviado em': new Date().toLocaleString('pt-BR')
+      });
+      S.$('#ambform').hidden = true;
+      ok.hidden = false;
+      ok.innerHTML = `<div style="border:1px solid rgba(10,10,10,.14);border-radius:var(--r-l);padding:clamp(22px,3vw,34px)">
+        <span class="badge badge--live">inscrição enviada</span>
+        <h3 style="margin:14px 0 8px">Obrigado, ${S.esc(name)}.</h3>
+        <p class="small">Sua inscrição na vaga ${S.esc(slot.toLowerCase())} do programa inicial de embaixadores foi enviada para a equipe do SET.</p>
+        <p class="small mt16">Entraremos em contato pelo e-mail <b>${S.esc(email)}</b> quando o programa for aberto.</p>
+        <p class="small mt16" style="opacity:.7">Lembrando: nenhum benefício, patrocínio ou remuneração está aprovado nesta etapa.</p>
+      </div>`;
+      S.toast('Inscrição enviada para o SET.');
+    } catch (err) {
+      if (btn) { btn.disabled = false; btn.textContent = rotulo; }
+      ok.hidden = false;
+      ok.innerHTML = `<div class="demo--light" style="border:1px solid var(--line-l);border-radius:var(--r-l);padding:clamp(20px,2.4vw,30px)">
+        <h3 style="margin:0 0 8px">Não consegui enviar agora.</h3>
+        <p class="small">Sua inscrição não saiu. Tente de novo em instantes ou mande direto para a equipe do SET:</p>
+        <div class="flex gap8 wrapf mt16">
+          <a class="btn btn--ink btn--sm" href="${fallbackLinks(name, email, resumo)}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+          <a class="btn btn--outline btn--sm" href="mailto:setinteligenciaesportiva@gmail.com?subject=${encodeURIComponent('SET · Programa de embaixadores — ' + name)}&body=${encodeURIComponent(resumo + '\n\n' + email)}">Enviar por e-mail</a>
+        </div>
+      </div>`;
+    }
   });
 
   S.$$('.acc__btn').forEach(b=>b.addEventListener('click',()=>{
