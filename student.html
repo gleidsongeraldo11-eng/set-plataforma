@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SET Student — ambiente educacional</title>
+<meta name="description" content="Prévia do SET Student: biblioteca científica, anatomia interativa, biomecânica, fisiologia, laboratório virtual e trilhas por área de conhecimento. Gratuito para estudantes.">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="icon" href="img/set-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/set.css">
+<style>
+  .areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .area{border:1px solid rgba(10,10,10,.14);border-radius:var(--r-m);padding:20px;background:#fff;
+    cursor:pointer;text-align:left;transition:all .25s var(--ease)}
+  .area:hover{border-color:var(--navy);transform:translateY(-2px)}
+  .area[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .area b{display:block;font-size:16px;margin-bottom:6px}
+  .area span{font-size:13px;color:var(--muted)}
+  .area[aria-pressed="true"] span{color:#C3CBD8}
+  .libitem{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;
+    padding:16px 18px;border:1px solid rgba(10,10,10,.12);border-radius:12px;background:#fff;
+    margin-bottom:8px;transition:border-color .2s}
+  .libitem:hover{border-color:rgba(16,31,64,.36)}
+  .libitem .ic{width:44px;height:44px;border-radius:10px;background:rgba(16,31,64,.07);
+    display:grid;place-items:center;font-size:18px}
+  .libitem b{display:block;font-size:14.5px}
+  .libitem span{font-size:12.5px;color:var(--muted)}
+  .anat{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(18px,2.6vw,36px);align-items:center}
+  @media (max-width:820px){.anat{grid-template-columns:1fr}}
+  .layer{fill:rgba(16,31,64,.12);stroke:rgba(16,31,64,.4);stroke-width:1;cursor:pointer;transition:all .2s}
+  .layer:hover{fill:rgba(16,31,64,.24)}
+  .layer.on{fill:rgba(16,31,64,.72);stroke:var(--navy)}
+  .calcbox{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+  .calcbox label{display:grid;gap:5px;font-size:12.5px;font-weight:700}
+  .calcres{border:1px solid rgba(10,10,10,.14);border-radius:12px;padding:16px;background:rgba(16,31,64,.04);margin-top:16px}
+  .calcres b{font-size:clamp(24px,3vw,32px);letter-spacing:-.04em;display:block}
+</style>
+</head>
+<body data-theme="light">
+<div id="site-top"></div>
+
+<main id="main">
+
+<section class="band paper" style="padding-top:calc(72px + clamp(44px,6vw,80px))">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div class="flex gap12 center wrapf">
+        <span class="badge badge--dev">Em desenvolvimento</span>
+        <span class="badge badge--live">Gratuito para estudantes</span>
+      </div>
+      <h2>SET Student</h2>
+      <p class="lead">O ambiente educacional do ecossistema SET: biblioteca científica, anatomia interativa, biomecânica, fisiologia, laboratório virtual e trilhas por área de conhecimento.</p>
+      <p class="small">Prévia de produto em desenvolvimento. Os conteúdos abaixo são exemplos de estrutura, não material didático publicado.</p>
+    </div>
+
+    <div class="grid g4 rv" style="margin-bottom:clamp(30px,4vw,50px)">
+      <div class="card"><h4>Biblioteca científica</h4><p>Artigos e resumos organizados por área e tema.</p></div>
+      <div class="card"><h4>Anatomia interativa</h4><p>Estruturas em camadas, aplicadas ao movimento.</p></div>
+      <div class="card"><h4>Laboratório virtual</h4><p>Simulações guiadas de protocolos e medidas.</p></div>
+      <div class="card"><h4>Trilhas</h4><p>Sequência de estudo com questionários.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:#F5F6F8">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="eyebrow">Áreas de conhecimento</p>
+      <h2>Escolha por onde começar.</h2>
+      <p class="lead">Cada área organiza biblioteca, trilhas e estudos de caso com o vocabulário da sua formação.</p>
+    </div>
+
+    <div class="areas rv" id="areas"></div>
+
+    <div class="mt32 rv" id="area-content" style="max-width:80ch"></div>
+  </div>
+</section>
+
+<section class="band paper">
+  <div class="wrap">
+    <div class="anat">
+      <div class="rv">
+        <p class="eyebrow">Anatomia interativa</p>
+        <h2 style="font-size:clamp(24px,3vw,38px);margin:12px 0 16px">Anatomia topográfica aplicada ao esporte.</h2>
+        <p class="lead" style="font-size:15px">Toque numa região para ver o que ela faz no movimento esportivo e quais gestos a sobrecarregam.</p>
+        <div class="mt24" id="anatinfo"></div>
+        <p class="small mt24">Conteúdo de exemplo. A versão final terá texto revisado por profissional da área.</p>
+      </div>
+      <div class="rv" data-d="1">
+        <svg viewBox="0 0 260 420" role="img" aria-label="Figura anatômica esquemática com regiões clicáveis" style="max-height:460px;width:100%">
+          <g id="anat">
+            <ellipse class="layer" data-r="cabeca" cx="130" cy="42" rx="26" ry="30"/>
+            <rect class="layer" data-r="pescoco" x="118" y="70" width="24" height="18" rx="8"/>
+            <path class="layer" data-r="ombro" d="M76 100 q54 -22 108 0 q10 6 6 20 q-60 -18 -120 0 q-4 -14 6 -20"/>
+            <path class="layer" data-r="torax" d="M84 120 q46 -12 92 0 l-6 62 q-40 12 -80 0 z"/>
+            <path class="layer" data-r="abdome" d="M88 184 q42 10 84 0 l-4 46 q-38 10 -76 0 z"/>
+            <path class="layer" data-r="braco" d="M70 106 l-16 74 q10 6 20 2 l14 -70 z"/>
+            <path class="layer" data-r="braco" d="M190 106 l16 74 q-10 6 -20 2 l-14 -70 z"/>
+            <path class="layer" data-r="antebraco" d="M54 186 l-8 66 q10 5 19 1 l6 -64 z"/>
+            <path class="layer" data-r="antebraco" d="M206 186 l8 66 q-10 5 -19 1 l-6 -64 z"/>
+            <path class="layer" data-r="quadril" d="M92 232 q38 8 76 0 l-4 34 q-34 10 -68 0 z"/>
+            <path class="layer" data-r="coxa" d="M96 268 l-6 84 q12 6 24 0 l4 -84 z"/>
+            <path class="layer" data-r="coxa" d="M164 268 l6 84 q-12 6 -24 0 l-4 -84 z"/>
+            <path class="layer" data-r="joelho" d="M90 354 q14 6 26 0 l-1 16 q-12 6 -24 0 z"/>
+            <path class="layer" data-r="joelho" d="M144 354 q14 6 26 0 l1 16 q-12 6 -24 0 z"/>
+            <path class="layer" data-r="panturrilha" d="M92 372 l-3 34 q11 5 22 0 l1 -34 z"/>
+            <path class="layer" data-r="panturrilha" d="M148 372 l3 34 q-11 5 -22 0 l-1 -34 z"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band dark">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="eyebrow">Calculadora</p>
+      <h2>Laboratório virtual: índice de massa corporal.</h2>
+      <p class="lead">Uma das calculadoras previstas. Simples e transparente: mostra a fórmula usada.</p>
+    </div>
+    <div class="demo rv" style="max-width:560px">
+      <div class="calcbox">
+        <label>Peso (kg)<input type="number" id="c-peso" value="68" min="20" max="200" step="0.1"></label>
+        <label>Altura (cm)<input type="number" id="c-alt" value="175" min="100" max="230" step="1"></label>
+      </div>
+      <div class="calcres">
+        <span class="small" style="color:#9AA4B4">IMC</span>
+        <b id="c-res">22,2</b>
+        <span class="small" style="color:#9AA4B4" id="c-class">faixa considerada adequada</span>
+      </div>
+      <p class="note">IMC = peso ÷ altura². O índice não distingue massa muscular de gordura e não deve ser usado isoladamente na avaliação de um atleta.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band paper">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="eyebrow">Como entrar</p>
+      <h2>Gratuito, para quem estuda.</h2>
+      <p class="lead">Exclusivo para estudantes com vínculo acadêmico comprovado. Não há mensalidade.</p>
+    </div>
+    <div class="grid g3 rv">
+      <div class="card"><h4>1. Vínculo</h4><p>Comprovação de matrícula em curso da área de saúde, esporte ou educação física.</p></div>
+      <div class="card"><h4>2. Área</h4><p>Odontologia, Fisioterapia, Nutrição ou Educação Física.</p></div>
+      <div class="card"><h4>3. Trilha</h4><p>Acesso à biblioteca, anatomia, calculadoras e trilhas da sua área.</p></div>
+    </div>
+    <div class="mt32 rv">
+      <a class="btn btn--ink" href="planos.html#interest">Entrar na lista do SET Student <span class="arw">→</span></a>
+      <p class="small mt16">Certificados ainda não são emitidos. Critérios serão definidos antes de qualquer oferta.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+<div id="site-foot"></div>
+<script src="js/set-core.js"></script>
+<script>
+(function(){
+  const S = window.SET;
+
+  const AREAS = {
+    'Educação Física': ['Fisiologia do exercício','Biomecânica aplicada','Periodização do treinamento','Avaliação física'],
+    'Fisioterapia': ['Anatomia topográfica','Reabilitação esportiva','Prevenção de lesão','Retorno ao esporte'],
+    'Nutrição': ['Nutrição esportiva','Composição corporal','Hidratação','Suplementação baseada em evidência'],
+    'Odontologia': ['Saúde bucal no esporte','Trauma orofacial','Protetor bucal','Impacto da saúde bucal no desempenho']
+  };
+
+  let cur = 'Educação Física';
+  function areasRender(){
+    S.$('#areas').innerHTML = Object.keys(AREAS).map(a=>
+      `<button class="area" aria-pressed="${a===cur}" data-a="${a}">
+        <b>${a}</b><span>${AREAS[a].length} trilhas previstas</span>
+      </button>`).join('');
+    S.$$('#areas .area').forEach(b=>b.addEventListener('click',()=>{ cur=b.dataset.a; areasRender(); content(); }));
+  }
+  function content(){
+    S.$('#area-content').innerHTML = `
+      <span class="eyebrow">${cur}</span>
+      <h3 style="margin:10px 0 14px">Trilhas previstas</h3>
+      ${AREAS[cur].map(t=>`
+        <div class="libitem">
+          <span class="ic">📚</span>
+          <span><b>${t}</b><span>Trilha · biblioteca, videoaula e questionário</span></span>
+          <span class="badge badge--plan">planejado</span>
+        </div>`).join('')}
+      <p class="small mt16">Estrutura de exemplo. Nenhum conteúdo didático está publicado nesta prévia.</p>`;
+  }
+  areasRender(); content();
+
+  // anatomia
+  const ANAT = {
+    cabeca:['Cabeça','Controle do olhar e orientação do corpo no espaço. Em esportes de combate, a leitura visual antecipa a ação do oponente.'],
+    pescoco:['Pescoço','Estabiliza a cabeça e transmite força entre tronco e crânio. Movimentos bruscos de rotação merecem atenção.'],
+    ombro:['Ombro','Maior amplitude articular do corpo. Sustenta golpes, arremessos e saques.'],
+    torax:['Tórax','Caixa torácica e respiração. A mecânica respiratória muda sob esforço intenso.'],
+    abdome:['Abdome','Transfere força entre membros superiores e inferiores; central na rotação do tronco.'],
+    braco:['Braço','Acelera e estabiliza o membro. Em lutas, participa do equilíbrio e da guarda.'],
+    antebraco:['Antebraço e punho','Pegada e controle. Sofre carga em projeções e no contato.'],
+    quadril:['Quadril','Motor da rotação em chutes e arremessos. É a região de maior transferência de potência.'],
+    coxa:['Coxa','Produz extensão e flexão do joelho. Principal fonte de potência em saltos e chutes.'],
+    joelho:['Joelho','Absorve impacto na aterrissagem. A assimetria entre pernas é um sinal a acompanhar.'],
+    panturrilha:['Panturrilha e tornozelo','Propulsão e equilíbrio. Sofre carga na aterrissagem do salto e na mudança de direção.']
+  };
+  function paint(r){
+    const [t,d] = ANAT[r] || ['Selecione uma região','Toque numa área da figura para ver a explicação.'];
+    S.$('#anatinfo').innerHTML = `<h4 style="margin-bottom:8px">${t}</h4><p class="small" style="font-size:14px">${d}</p>
+      <p class="small mt16" style="opacity:.7">Conteúdo de exemplo, pendente de revisão profissional.</p>`;
+  }
+  S.$$('#anat .layer').forEach(g=>{
+    g.addEventListener('click',()=>{
+      S.$$('#anat .layer').forEach(x=>x.classList.remove('on'));
+      g.classList.add('on');
+      paint(g.dataset.r);
+    });
+  });
+  paint();
+
+  // IMC
+  function imc(){
+    const p = parseFloat(S.$('#c-peso').value) || 0;
+    const a = (parseFloat(S.$('#c-alt').value) || 0)/100;
+    if (!p || !a) return;
+    const v = p/(a*a);
+    let cls = 'faixa considerada adequada';
+    if (v < 18.5) cls = 'abaixo da faixa de referência';
+    else if (v >= 25 && v < 30) cls = 'acima da faixa de referência';
+    else if (v >= 30) cls = 'muito acima da faixa de referência';
+    S.$('#c-res').textContent = v.toFixed(1).replace('.',',');
+    S.$('#c-class').textContent = cls;
+  }
+  S.$('#c-peso').addEventListener('input', imc);
+  S.$('#c-alt').addEventListener('input', imc);
+  imc();
+
+  const io = new IntersectionObserver(en=>en.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
+  S.$$('.rv:not(.in)').forEach(el=>io.observe(el));
+})();
+</script>
+</body>
+</html>
