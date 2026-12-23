@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Um dia na vida do atleta — SET</title>
+<meta name="description" content="Acompanhe um dia fictício na rotina de um atleta dentro do SET: check-in ao acordar, pré-treino, pós-treino, recuperação e competição.">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="icon" href="img/set-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/set.css">
+</head>
+<body data-theme="dark">
+<div id="site-top"></div>
+
+<main id="main">
+
+<section class="band dark" style="padding-top:calc(72px + clamp(40px,5vw,72px))">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="eyebrow">Demonstração · atleta</p>
+      <h2>Um dia na vida do atleta.</h2>
+      <p class="lead">Siga a rotina de Aline Souza, atleta fictícia de 21 anos, categoria -57 kg. Nada aqui é gravado: ao recarregar a página, tudo volta ao início.</p>
+      <p class="small" style="margin-top:4px">Dados fictícios, sem vínculo com o banco de dados do SET.</p>
+    </div>
+
+    <!-- seletor de momento -->
+    <div class="rv" data-d="1">
+      <div class="seg" id="moments" role="tablist" aria-label="Momento do dia"></div>
+    </div>
+
+    <div class="grid mt32" style="grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(16px,2.4vw,32px);align-items:start" id="stage-wrap">
+      <div class="demo rv" data-d="2" id="stage" aria-live="polite"></div>
+      <aside class="rv" data-d="3" id="side"></aside>
+    </div>
+  </div>
+</section>
+
+</main>
+<div id="site-foot"></div>
+
+<script src="js/set-core.js"></script>
+<script>
+(function(){
+  const S = window.SET;
+  const ATH = { name:'Aline Souza', first:'Aline', age:21, cat:'-57 kg', faixa:'Faixa preta · 2º dan', grp:'Competição' };
+
+  const state = {
+    moment: 'wake',
+    checkin: { sleep:null, mood:null, sore:null, pain:[] , note:'' },
+    submitted: {}
+  };
+
+  const MOMENTS = [
+    ['wake','Ao acordar'],
+    ['pre','Antes do treino'],
+    ['post','Depois do treino'],
+    ['recovery','Recuperação'],
+    ['comp','Competição']
+  ];
+
+  const PAIN = ['Tornozelo','Joelho','Quadril','Lombar','Ombro','Punho','Pescoço','Coxa','Panturrilha'];
+
+  function scaleHTML(field, labels, value, light){
+    return `<div class="scale ${light?'scale--light':''}" data-field="${field}" role="group" aria-label="${labels.t}">
+      ${labels.v.map((l,i)=>`
+        <button type="button" aria-pressed="${value===i+1}" data-val="${i+1}" title="${l}">
+          <span class="dotrow">${Array.from({length:5}).map((_,d)=>`<i></i>`).join('')}</span>
+          <span>${l}</span>
+        </button>`).join('')}
+    </div>`;
+  }
+
+  const SCALES = {
+    sleep:{t:'Como foi o sono?', v:['Muito ruim','Ruim','Regular','Bom','Muito bom']},
+    mood:{t:'Como está a disposição?', v:['Muito baixa','Baixa','Regular','Boa','Muito boa']},
+    sore:{t:'Dor muscular?', v:['Nenhuma','Leve','Moderada','Forte','Muito forte']}
+  };
+
+  function renderMoments(){
+    S.$('#moments').innerHTML = MOMENTS.map(([id,label])=>
+      `<button role="tab" data-m="${id}" aria-selected="${state.moment===id}">${label}</button>`).join('');
+    S.$$('#moments button').forEach(b=>b.addEventListener('click',()=>{state.moment=b.dataset.m;renderMoments();stage();}));
+  }
+
+  function header(t, sub){
+    return `<div class="demo__head">
+      <div>
+        <span class="eyebrow" style="color:#8FA6CE">${sub}</span>
+        <h3 style="margin-top:8px">${t}</h3>
+      </div>
+      <span class="badge badge--tbd">demonstração</span>
+    </div>`;
+  }
+
+  function stage(){
+    const st = S.$('#stage'), side = S.$('#side');
+    S.$('#stage-wrap').style.gridTemplateColumns = window.innerWidth < 980 ? '1fr' : 'minmax(0,1.25fr) minmax(0,.75fr)';
+
+    if (state.moment === 'wake') {
+      st.innerHTML = header('Check-in da manhã', '07:10 · em casa') + `
+        <p class="lead" style="font-size:15px;color:#C3CBD8;margin-bottom:22px">Três perguntas, menos de trinta segundos. É o primeiro dado que a comissão vê no dia.</p>
+        <div style="display:grid;gap:22px">
+          <div><label class="hint" style="display:block;margin-bottom:8px">1. Como foi o sono?</label>${scaleHTML('sleep',SCALES.sleep,state.checkin.sleep)}</div>
+          <div><label class="hint" style="display:block;margin-bottom:8px">2. Como está a disposição?</label>${scaleHTML('mood',SCALES.mood,state.checkin.mood)}</div>
+          <div><label class="hint" style="display:block;margin-bottom:8px">3. Alguma dor muscular?</label>${scaleHTML('sore',SCALES.sore,state.checkin.sore)}</div>
+        </div>
+        <div class="mt24 flex wrapf gap12 center">
+          <button class="btn btn--white btn--sm" id="send-checkin">Enviar check-in</button>
+          <span class="small" id="checkin-status">Nada enviado ainda.</span>
+        </div>
+        <p class="note">Na academia, o modo totem permite vários atletas fazerem o check-in no mesmo tablet.</p>`;
+      bindScales();
+      S.$('#send-checkin').addEventListener('click', ()=>{
+        const c = state.checkin;
+        if(!c.sleep || !c.mood || !c.sore){ S.toast('Responda as três perguntas para enviar.'); return; }
+        state.submitted.wake = true;
+        S.$('#checkin-status').innerHTML = `<span class="badge badge--live">check-in registrado</span> Prontidão do dia: <b>${readyCalc()}%</b>`;
+        sidePanel();
+      });
+    }
+
+    if (state.moment === 'pre') {
+      st.innerHTML = header('Check-in do treino', '18:40 · na academia') + `
+        <p class="lead" style="font-size:15px;color:#C3CBD8;margin-bottom:22px">Antes de entrar no tatame: alguma região incomodando? Marque no corpo.</p>
+        <div class="grid" style="grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:start">
+          <div class="bodypick">
+            <svg viewBox="0 0 120 260" role="img" aria-label="Mapa corporal para marcar a região com dor">
+              <g class="zone" data-z="Pescoço"><circle cx="60" cy="26" r="11"/></g>
+              <g class="zone" data-z="Ombro"><ellipse cx="34" cy="48" rx="12" ry="9"/><ellipse cx="86" cy="48" rx="12" ry="9"/></g>
+              <g class="zone" data-z="Punho"><circle cx="22" cy="128" r="8"/><circle cx="98" cy="128" r="8"/></g>
+              <g class="zone" data-z="Lombar"><rect x="44" y="104" width="32" height="24" rx="6"/></g>
+              <g class="zone" data-z="Quadril"><rect x="42" y="132" width="36" height="20" rx="8"/></g>
+              <g class="zone" data-z="Coxa"><rect x="44" y="154" width="14" height="46" rx="6"/><rect x="62" y="154" width="14" height="46" rx="6"/></g>
+              <g class="zone" data-z="Joelho"><circle cx="51" cy="206" r="8"/><circle cx="69" cy="206" r="8"/></g>
+              <g class="zone" data-z="Panturrilha"><rect x="45" y="216" width="12" height="30" rx="5"/><rect x="63" y="216" width="12" height="30" rx="5"/></g>
+              <g class="zone" data-z="Tornozelo"><circle cx="51" cy="250" r="6"/><circle cx="69" cy="250" r="6"/></g>
+              <g fill="rgba(255,255,255,.16)">
+                <rect x="52" y="46" width="16" height="56" rx="8"/>
+                <rect x="30" y="52" width="12" height="60" rx="6"/><rect x="78" y="52" width="12" height="60" rx="6"/>
+              </g>
+              <g stroke="rgba(255,255,255,.28)" stroke-width="1" fill="none">
+                <path d="M60 20v6M60 40v10M60 102v10M60 132v6"/>
+              </g>
+            </svg>
+          </div>
+          <div>
+            <label class="hint" style="display:block;margin-bottom:8px">Regiões marcadas</label>
+            <div class="chips" id="pain-chips"></div>
+            <label class="hint" style="display:block;margin:22px 0 8px">Intensidade da dor</label>
+            ${scaleHTML('sore',SCALES.sore,state.checkin.sore)}
+            <div class="mt24"><button class="btn btn--white btn--sm" id="send-pre">Enviar check-in do treino</button></div>
+          </div>
+        </div>
+        <p class="note">A marcação de dor é a mesma que aparece para o fisioterapeuta no SET Physio. Temas de saúde têm acesso restrito por função.</p>`;
+      bindScales();
+      S.$$('#stage .zone').forEach(z=>{
+        z.addEventListener('click', ()=>{
+          const n = z.dataset.z;
+          const i = state.checkin.pain.indexOf(n);
+          if(i>=0) state.checkin.pain.splice(i,1); else state.checkin.pain.push(n);
+          z.classList.toggle('on');
+          paintChips();
+        });
+        if(state.checkin.pain.includes(z.dataset.z)) z.classList.add('on');
+      });
+      paintChips();
+      S.$('#send-pre').addEventListener('click', ()=>{
+        state.submitted.pre = true;
+        S.toast(state.checkin.pain.length ? `Check-in do treino enviado. ${state.checkin.pain.length} região(ões) marcada(s).` : 'Check-in do treino enviado, sem dor marcada.');
+        sidePanel();
+      });
+    }
+
+    if (state.moment === 'post') {
+      st.innerHTML = header('Registro pós-treino', '20:30 · fim do treino') + `
+        <p class="lead" style="font-size:15px;color:#C3CBD8;margin-bottom:20px">O treino é registrado uma vez e serve para carga, histórico e planejamento.</p>
+        <div class="kpis" style="margin-bottom:22px">
+          <div class="kpi"><span class="l">Duração</span><span class="v">92<small>min</small></span><span class="s">Técnico + físico</span></div>
+          <div class="kpi"><span class="l">Carga da sessão</span><span class="v">420<small>UA</small></span><span class="s">estimada pelo volume</span></div>
+          <div class="kpi"><span class="l">RPE do atleta</span><span class="v">7<small>/10</small></span><span class="s">esforço percebido</span></div>
+          <div class="kpi"><span class="l">Carga 7 dias</span><span class="v">1.240<small>UA</small></span><span class="s">acumulada</span></div>
+        </div>
+        <label class="hint" style="display:block;margin-bottom:8px">Como foi o esforço da sessão?</label>
+        <div class="scale" id="rpe" role="group" aria-label="Esforço percebido">
+          ${Array.from({length:10}).map((_,i)=>`<button type="button" aria-pressed="false" data-val="${i+1}"><span>${i+1}</span></button>`).join('')}
+        </div>
+        <div class="mt24 flex wrapf gap12 center">
+          <button class="btn btn--white btn--sm" id="save-post">Salvar treino</button>
+          <span class="small" id="post-status">Nada salvo nesta demonstração.</span>
+        </div>
+        <p class="note">Sessão fictícia. Na versão real, o registro alimenta a relação carga aguda:crônica da equipe.</p>`;
+      S.$$('#rpe button').forEach(b=>b.addEventListener('click',()=>{
+        S.$$('#rpe button').forEach(x=>x.setAttribute('aria-pressed','false'));
+        b.setAttribute('aria-pressed','true');
+      }));
+      S.$('#save-post').addEventListener('click',()=>{
+        S.$('#post-status').innerHTML = '<span class="badge badge--live">salvo</span> Treino enviado para a comissão.';
+        state.submitted.post = true; sidePanel();
+      });
+    }
+
+    if (state.moment === 'recovery') {
+      st.innerHTML = header('Recuperação', 'Dia seguinte · 08:00') + `
+        <p class="lead" style="font-size:15px;color:#C3CBD8;margin-bottom:22px">O atleta vê o que a comissão já sabe: prontidão, dor e o que fazer hoje.</p>
+        <div class="grid g2" style="gap:16px">
+          <div class="kpi"><span class="l">Prontidão hoje</span><span class="v" id="ready-v">${readyCalc()}<small>%</small></span><span class="s">questionário + salto</span></div>
+          <div class="kpi"><span class="l">Salto (CMJ)</span><span class="v">33,8<small>cm</small></span><span class="s">−1,4 cm do normal</span></div>
+        </div>
+        <div class="mt24">
+          <label class="hint" style="display:block;margin-bottom:8px">Carga das últimas 7 semanas</label>
+          <div class="chart" id="load-chart"></div>
+        </div>
+        <div class="mt24">
+          <label class="hint" style="display:block;margin-bottom:8px">Orientações de hoje</label>
+          <ul class="marks">
+            <li>Sessão leve: mobilidade e técnica sem impacto</li>
+            <li>Alongamento de posterior de coxa (3 × 40 s)</li>
+            <li>Reavaliar dor no joelho esquerdo antes do treino</li>
+          </ul>
+        </div>
+        <p class="note">Recomendação fictícia, gerada para a demonstração. O SET não faz diagnóstico nem prevê lesão.</p>`;
+      chart('load-chart', [780,860,940,1180,1240,1120,1240], ['S1','S2','S3','S4','S5','S6','S7'], 5);
+    }
+
+    if (state.moment === 'comp') {
+      st.innerHTML = header('Dia de competição', 'Sábado · 09:20 · ginásio') + `
+        <p class="lead" style="font-size:15px;color:#C3CBD8;margin-bottom:20px">Pesagem de manhã, chave definida e o histórico do adversário na mão.</p>
+        <div class="grid g2" style="gap:16px">
+          <div class="kpi"><span class="l">Peso na pesagem</span><span class="v">56,4<small>kg</small></span><span class="s">limite da categoria 57,0</span></div>
+          <div class="kpi"><span class="l">Primeira luta</span><span class="v">11:10</span><span class="s">quadra 2 · luta 14</span></div>
+        </div>
+        <div class="mt24">
+          <label class="hint" style="display:block;margin-bottom:8px">Adversária da estreia</label>
+          <div class="card" style="background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)">
+            <div class="flex between center gap12 wrapf">
+              <div><h4 style="margin:0">Perfil de scout · demonstração</h4>
+              <p class="small" style="margin-top:4px">3 lutas registradas · 2 vitórias por pontos · 1 por RDI</p></div>
+              <span class="badge badge--plan">dados fictícios</span>
+            </div>
+            <ul class="marks" style="margin-top:14px">
+              <li>Chute circular de perna de trás como principal pontuação</li>
+              <li>Recua para a borda quando pressionada à direita</li>
+              <li>Perde ritmo no terceiro round</li>
+            </ul>
+          </div>
+        </div>
+        <div class="mt24"><button class="btn btn--white btn--sm" id="start-fight">Registrar scout desta luta</button></div>
+        <p class="note">O scout é preenchido pelo analista ou pelo técnico durante a luta. A análise entra no histórico do atleta.</p>`;
+      S.$('#start-fight').addEventListener('click',()=>{ location.href='modulos.html#scout'; });
+    }
+
+    sidePanel();
+  }
+
+  function paintChips(){
+    const box = S.$('#pain-chips'); if(!box) return;
+    box.innerHTML = state.checkin.pain.length
+      ? state.checkin.pain.map(p=>`<span class="chip" aria-pressed="true" style="cursor:default">${p}</span>`).join('')
+      : `<span class="small">Nenhuma região marcada.</span>`;
+  }
+
+  function bindScales(){
+    S.$$('#stage .scale button').forEach(b=>{
+      b.addEventListener('click',()=>{
+        const group = b.closest('.scale');
+        S.$$('button',group).forEach(x=>x.setAttribute('aria-pressed','false'));
+        b.setAttribute('aria-pressed','true');
+        state.checkin[group.dataset.field] = Number(b.dataset.val);
+      });
+    });
+  }
+
+  function readyCalc(){
+    const c = state.checkin;
+    if(!c.sleep && !c.mood && !c.sore) return 88;
+    const s = (c.sleep||3), m = (c.mood||3), d = (c.sore||1);
+    const raw = (s*10 + m*10 + (6-d)*10) / 30 * 100;
+    return Math.round(Math.max(35, Math.min(99, raw)));
+  }
+
+  function chart(el, vals, labels, hotIdx){
+    const max = Math.max(...vals)*1.08;
+    document.getElementById(el).innerHTML = vals.map((v,i)=>`
+      <div class="b ${i===hotIdx?'hot':''}">
+        <b>${v}</b><i style="height:${Math.round(v/max*100)}%"></i><span>${labels[i]}</span>
+      </div>`).join('');
+  }
+
+  function sidePanel(){
+    const r = readyCalc();
+    const done = Object.keys(state.submitted).length;
+    S.$('#side').innerHTML = `
+      <div class="card" style="background:#0D1420;border-color:rgba(255,255,255,.12);color:#fff">
+        <div class="flex gap12 center" style="margin-bottom:16px">
+          <span class="av" style="width:46px;height:46px;font-size:13px">AS</span>
+          <div>
+            <h4 style="margin:0">${ATH.name}</h4>
+            <p class="small" style="margin:0">${ATH.age} anos · ${ATH.cat} · ${ATH.grp}</p>
+          </div>
+        </div>
+        <p class="small">${ATH.faixa}</p>
+        <div class="divider" style="margin:18px 0"></div>
+        <div class="kpis" style="grid-template-columns:1fr 1fr">
+          <div class="kpi"><span class="l">Prontidão</span><span class="v">${r}<small>%</small></span></div>
+          <div class="kpi"><span class="l">Etapas</span><span class="v">${done}<small>/5</small></span></div>
+        </div>
+        <div class="divider" style="margin:18px 0"></div>
+        <label class="hint" style="display:block;margin-bottom:8px">Evolução de prontidão (fictícia)</label>
+        ${spark([78,81,79,84,86,83,r])}
+        <p class="small mt16" style="opacity:.75">O atleta vê apenas a própria evolução. A comissão vê a equipe inteira.</p>
+      </div>
+      <div class="card mt16" style="background:transparent;border-color:rgba(255,255,255,.1);color:#fff">
+        <h4 style="margin-bottom:10px">O que esta demo mostra</h4>
+        <ul class="marks">
+          <li>Check-in em três toques</li>
+          <li>Mapa de dor por região</li>
+          <li>Registro de treino com RPE</li>
+          <li>Prontidão comparada ao próprio atleta</li>
+          <li>Scout no dia da competição</li>
+        </ul>
+        <a class="btn btn--ghost btn--sm btn--block mt24" href="comissao.html">Ver o painel da comissão</a>
+      </div>`;
+  }
+
+  function spark(vals){
+    const w = 260, h = 70, min = Math.min(...vals)-4, max = Math.max(...vals)+4;
+    const pts = vals.map((v,i)=>{
+      const x = (i/(vals.length-1))*w;
+      const y = h - ((v-min)/(max-min))*h;
+      return [x,y];
+    });
+    const d = pts.map((p,i)=> (i? 'L':'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    const area = d + ` L ${w} ${h} L 0 ${h} Z`;
+    return `<svg class="spark" viewBox="0 0 ${w} ${h}" role="img" aria-label="Evolução de prontidão">
+      <path class="a" d="${area}"/><path class="l" d="${d}"/>
+      ${pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i===pts.length-1?3.4:2.2}" fill="#8FA6CE"/>`).join('')}
+    </svg>`;
+  }
+
+  renderMoments();
+  stage();
+})();
+</script>
+</body>
+</html>
