@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planos — SET</title>
+<meta name="description" content="Planos do SET: atleta, equipe e profissional. Calcule o custo por número de atletas e compare funcionalidades.">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="icon" href="img/set-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/set.css">
+<style>
+  .plancards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:clamp(12px,1.5vw,20px)}
+  .plan{border:1px solid var(--line-l);border-radius:var(--r-l);padding:clamp(20px,2.2vw,30px);
+    background:#fff;display:grid;align-content:start;gap:0;position:relative;transition:border-color .25s,transform .25s}
+  .plan:hover{border-color:rgba(16,31,64,.4);transform:translateY(-3px)}
+  .plan.is-rec{background:var(--navy);color:#fff;border-color:transparent}
+  .plan.is-rec .muted,.plan.is-rec p{color:#C3CBD8}
+  .plan .price{font-size:clamp(30px,3.6vw,42px);font-weight:800;letter-spacing:-.045em;line-height:1;margin:14px 0 4px}
+  .plan .price span{font-size:13px;font-weight:700;opacity:.55;letter-spacing:0}
+  .plan .who{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:800;color:var(--navy)}
+  .plan.is-rec .who{color:#9DBCEA}
+  .plan ul{margin-top:16px}
+  .plan .muted{color:var(--muted)}
+  .plan .examples{font-size:12.5px;color:var(--muted);margin-top:10px}
+  .plan.is-rec .examples{color:#AEBACD}
+  .recpill{position:absolute;top:-11px;left:clamp(20px,2.2vw,30px);background:#fff;color:#0A0A0A;
+    font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:5px}
+  .quiz{display:grid;gap:clamp(16px,2vw,24px)}
+  .quiz fieldset{border:0;margin:0;padding:0}
+  .quiz legend{font-size:13px;font-weight:800;letter-spacing:.02em;margin-bottom:10px;display:block}
+  .calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:clamp(20px,3vw,44px);align-items:start}
+  @media (max-width:900px){.calc{grid-template-columns:1fr}}
+  .bigprice{font-size:clamp(34px,5vw,58px);font-weight:800;letter-spacing:-.05em;line-height:1}
+  .rows{display:grid;gap:0;margin-top:18px}
+  .rows div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:14.5px;
+    border-bottom:1px solid rgba(10,10,10,.1)}
+  .rows div:last-child{border-bottom:0}
+  .rows b{font-variant-numeric:tabular-nums}
+  .cmpsel{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .legendstates{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .stateicon{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700}
+</style>
+</head>
+<body data-theme="light">
+<div id="site-top"></div>
+
+<main id="main">
+
+<!-- PLANOS -->
+<section class="band paper" style="padding-top:calc(72px + clamp(44px,6vw,80px))">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="eyebrow">Planos</p>
+      <h2>Do atleta individual à equipe inteira.</h2>
+      <p class="lead">Preços de planejamento comercial, com revisão administrativa antes do lançamento. A contratação acontece por solicitação de acesso nesta etapa: nada é cobrado aqui.</p>
+    </div>
+
+    <div class="plancards rv" id="cards"></div>
+
+    <p class="small mt24 rv">SET Motion e outros módulos adicionais terão distribuição comercial configurável e ainda aguardam confirmação.</p>
+  </div>
+</section>
+
+<!-- SELETOR -->
+<section class="band dark" id="finder">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="eyebrow">Seletor inteligente</p>
+      <h2>Qual plano combina com você?</h2>
+      <p class="lead">Cinco perguntas rápidas. A recomendação respeita apenas o que existe ou está previsto de forma transparente.</p>
+    </div>
+
+    <div class="calc">
+      <div class="demo rv quiz" id="quiz"></div>
+      <aside class="rv" data-d="1" style="position:sticky;top:96px">
+        <div class="demo" id="result">
+          <span class="eyebrow" style="color:#8FA6CE">Recomendação</span>
+          <p class="lead mt8" style="font-size:15px">Responda as perguntas ao lado para ver a recomendação.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULADORA -->
+<section class="band paper" id="calc">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="eyebrow">Calculadora</p>
+      <h2>Quanto custa a sua equipe.</h2>
+      <p class="lead">O Geral Básico inclui até 25 atletas e o Geral Avançado até 60, em valor fechado. No plano anual, o valor mensal cai 20%.</p>
+    </div>
+
+    <div class="calc rv">
+      <div>
+        <div class="seg seg--light" id="plansel" role="tablist" aria-label="Escolha o plano de equipe">
+          <button role="tab" data-p="geral-basico" aria-selected="true">Geral Básico</button>
+          <button role="tab" data-p="geral-avancado" aria-selected="false">Geral Avançado</button>
+        </div>
+
+        <div class="seg seg--light mt16" id="ano" role="tablist" aria-label="Forma de pagamento">
+          <button role="tab" data-a="mes" aria-selected="true">Mensal</button>
+          <button role="tab" data-a="ano" aria-selected="false">Anual (-20%)</button>
+        </div>
+
+        <div class="mt32">
+          <div class="flex between center">
+            <label class="hint" for="ath" style="font-weight:800;font-size:14px;color:var(--ink)">Quantidade de atletas</label>
+            <span style="font-size:clamp(22px,2.6vw,30px);font-weight:800;font-variant-numeric:tabular-nums" id="athv">25</span>
+          </div>
+          <input type="range" id="ath" min="1" max="25" value="25" step="1" aria-describedby="athh">
+          <p class="hint" id="athh">Geral Básico: até 25 atletas. Geral Avançado: até 60 atletas.</p>
+        </div>
+
+        <div class="rows mt32" id="calcrow"></div>
+
+        <div class="mt32">
+          <button class="btn btn--ink btn--block" id="gointerest">Quero este plano</button>
+        </div>
+      </div>
+
+      <div class="demo--light" style="border:1px solid var(--line-l);border-radius:var(--r-l);padding:clamp(20px,2.4vw,32px)">
+        <span class="eyebrow">Resumo</span>
+        <div class="bigprice mt8" id="bigprice">R$ 249</div>
+        <p class="small" id="bigsub">por mês · até 25 atletas</p>
+        <div class="divider"></div>
+        <div class="rows" id="sumrows"></div>
+        <p class="small mt24" id="avg"></p>
+        <div class="divider"></div>
+        <span class="eyebrow">Comparação entre os planos</span>
+        <div class="rows" id="cmprows"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARADOR -->
+<section class="band dark-2" id="compare">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="eyebrow">Comparador</p>
+      <h2>Funcionalidade por funcionalidade.</h2>
+      <p class="lead">Escolha quais planos comparar. Cada estado é declarado com honestidade: incluído, não incluído, em desenvolvimento ou a confirmar.</p>
+    </div>
+
+    <div class="cmpsel rv" id="cmpsel"></div>
+    <div class="tbl-wrap rv" data-d="1"><div id="cmptable"></div></div>
+
+    <div class="legendstates rv">
+      <span class="stateicon"><span class="badge badge--live">Incluído</span></span>
+      <span class="stateicon"><span class="badge badge--tbd">Não incluído</span></span>
+      <span class="stateicon"><span class="badge badge--dev">Em desenvolvimento</span></span>
+      <span class="stateicon"><span class="badge badge--plan">A confirmar</span></span>
+    </div>
+    <p class="small mt16 rv">SET Jump Pro 2 e SET API aparecem como "em desenvolvimento" ou "a confirmar" em todos os planos até validação e disponibilização.</p>
+  </div>
+</section>
+
+<!-- JORNADA -->
+<section class="band paper" id="interest">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="eyebrow">Solicitação de acesso</p>
+      <h2>Escolha, confira e solicite.</h2>
+      <p class="lead">Enquanto a estrutura comercial não está aberta, a contratação vira uma solicitação de acesso. Sem boleto, sem cartão, sem cobrança.</p>
+    </div>
+
+    <div class="calc rv">
+      <div>
+        <div id="journey">
+          <div class="flex gap8 wrapf" style="margin-bottom:22px">
+            <span class="badge badge--live" id="step1">1 · Plano</span>
+            <span class="badge badge--tbd" id="step2">2 · Atletas</span>
+            <span class="badge badge--tbd" id="step3">3 · Resumo</span>
+            <span class="badge badge--tbd" id="step4">4 · Solicitação</span>
+          </div>
+
+          <form id="intform" novalidate>
+            <div class="grid" style="gap:16px">
+              <label class="fl">Plano
+                <select id="f-plan"></select>
+              </label>
+              <label class="fl" id="athwrap">Quantidade de atletas
+                <input type="number" id="f-ath" min="1" max="25" value="25">
+                <span class="hint" id="f-ath-h">Geral Básico inclui até 25 atletas.</span>
+              </label>
+              <label class="fl">Nome
+                <input type="text" id="f-name" autocomplete="name" placeholder="Como devemos te chamar" required>
+              </label>
+              <label class="fl">E-mail
+                <input type="email" id="f-email" autocomplete="email" placeholder="voce@exemplo.com" required>
+              </label>
+              <label class="fl">Equipe ou projeto <span class="hint" style="font-weight:400">(opcional)</span>
+                <input type="text" id="f-team" placeholder="Nome da equipe, clube ou academia">
+              </label>
+              <label class="fl">Como você pretende usar o SET? <span class="hint" style="font-weight:400">(opcional)</span>
+                <textarea id="f-why" placeholder="Ex.: acompanhar 18 atletas de taekwondo e centralizar avaliação física"></textarea>
+              </label>
+              <label class="flex gap8 center" style="font-size:13.5px;align-items:flex-start">
+                <input type="checkbox" id="f-terms" style="width:18px;height:18px;margin-top:2px;flex:none">
+                <span>Li e aceito que esta é uma <b>solicitação de acesso</b>, sem cobrança nesta etapa, e que os preços podem ser revisados antes do lançamento.</span>
+              </label>
+              <button class="btn btn--ink" type="submit">Solicitar acesso</button>
+            </div>
+          </form>
+          <div id="intok" hidden></div>
+        </div>
+      </div>
+
+      <aside style="position:sticky;top:96px">
+        <div class="demo--light" style="border:1px solid var(--line-l);border-radius:var(--r-l);padding:clamp(20px,2.4vw,32px)">
+          <span class="eyebrow">Resumo da solicitação</span>
+          <div class="rows mt16" id="jsum"></div>
+          <div class="divider"></div>
+          <p class="small">Ao enviar, a solicitação fica registrada neste navegador e aparece no painel administrativo do protótipo. Nenhum dado é enviado para o app oficial do SET.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="band dark">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="eyebrow">Dúvidas</p>
+      <h2>Perguntas sobre planos.</h2>
+    </div>
+    <div class="acc rv">
+      <div class="acc__item"><button class="acc__btn">Quantos atletas cada plano inclui?<i>+</i></button>
+        <div class="acc__body" hidden>O Geral Básico inclui até 25 atletas e o Geral Avançado até 60, em valor fechado. Não há cobrança por vaga adicional.</div></div>
+      <div class="acc__item"><button class="acc__btn">Tem desconto no plano anual?<i>+</i></button>
+        <div class="acc__body" hidden>Sim. No plano anual, os valores mensais caem 20%: Atleta Base R$ 31,92, Atleta Pro R$ 63,92, Profissional R$ 39,92, Geral Básico R$ 199,20 e Geral Avançado R$ 359,20.</div></div>
+      <div class="acc__item"><button class="acc__btn">SET Connect e SET API estão incluídos?<i>+</i></button>
+        <div class="acc__body" hidden>SET Connect faz parte do Geral Avançado e não está no Básico. A SET API está prevista para o Avançado, após sua disponibilização.</div></div>
+      <div class="acc__item"><button class="acc__btn">O SET Motion está incluído no plano?<i>+</i></button>
+        <div class="acc__body" hidden>A distribuição comercial do SET Motion e de outros módulos adicionais ainda será configurada e depende de confirmação. Por isso ele aparece como "a confirmar" no comparador.</div></div>
+      <div class="acc__item"><button class="acc__btn">Existe cobrança agora?<i>+</i></button>
+        <div class="acc__body" hidden>Não. Nesta etapa a contratação é uma solicitação de acesso. Nenhum pagamento é processado e não há boleto nem cartão.</div></div>
+      <div class="acc__item"><button class="acc__btn">O SET Student é pago?<i>+</i></button>
+        <div class="acc__body" hidden>Não. O SET Student é gratuito e exclusivo para estudantes com vínculo acadêmico comprovado.</div></div>
+      <div class="acc__item"><button class="acc__btn">Os preços são definitivos?<i>+</i></button>
+        <div class="acc__body" hidden>São valores de planejamento comercial e podem ser revisados pela administração antes do lançamento.</div></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<div id="site-foot"></div>
+
+<script src="js/set-core.js"></script>
+<script>
+(function(){
+  const S = window.SET;
+  const PL = S.PLANS;
+
+  /* ---------- cards ---------- */
+  S.$('#cards').innerHTML = PL.map(p=>`
+    <article class="plan">
+      <span class="who">${p.who}</span>
+      <h4 style="margin-top:10px">${p.n}</h4>
+      <div class="price">${p.p?S.brl(p.p):'Gratuito'}<span>${p.p?' '+p.unit:''}</span></div>
+      ${p.pa?`<p class="examples" style="margin-top:2px">No anual: <b>${S.brl(p.pa)}/mês</b> (-20%)</p>`:''}
+      <p class="small" style="margin-top:8px">${p.d}</p>
+      <ul class="marks">${p.f.map(f=>`<li>${f}</li>`).join('')}</ul>
+      ${p.incl?`<p class="examples">Inclui até ${p.incl} atletas</p>`:''}
+      ${p.note?`<p class="examples">${p.note}</p>`:''}
+      <div class="mt24"><a class="btn ${p.id==='geral-avancado'?'btn--white':'btn--outline'} btn--sm btn--block" href="#interest" data-plan="${p.id}">Solicitar ${p.n.replace('SET ','')}</a></div>
+    </article>`).join('');
+  S.$$('#cards [data-plan]').forEach(a=>a.addEventListener('click',()=>{
+    S.$('#f-plan').value = a.dataset.plan;
+    journey();
+  }));
+
+  /* ---------- seletor ---------- */
+  const Q = [
+    { id:'who', t:'Você é...', opts:[['atleta','Atleta'],['treinador','Treinador'],['gestor','Gestor'],['profissional','Profissional'],['estudante','Estudante']] },
+    { id:'sport', t:'Modalidade', opts:[['taekwondo','Taekwondo'],['judo','Judô'],['karate','Karatê'],['futebol','Futebol'],['futsal','Futsal'],['volei','Voleibol'],['outra','Outra']] },
+    { id:'size', t:'Quantos atletas pretende acompanhar?', opts:[['1','Só eu'],['2-25','Até 25'],['26-60','26 a 60']] },
+    { id:'reach', t:'Atua nacional ou internacionalmente?', opts:[['nac','Nacional'],['int','Internacional'],['both','Os dois']] },
+    { id:'feat', t:'O que é importante para você?', opts:[['gestao','Gestão da equipe'],['performance','Carga e prontidão'],['saude','Nutrição e fisioterapia'],['comunicacao','Comunicação com atleta'],['analise','Scout e análise'],['estudo','Estudar'],['carreira','Divulgar meu trabalho']] , multi:true}
+  ];
+  const ans = {};
+
+  function quizRender(){
+    S.$('#quiz').innerHTML = Q.map((q,i)=>`
+      <fieldset>
+        <legend>${i+1}. ${q.t}</legend>
+        <div class="flex wrapf gap8">
+          ${q.opts.map(([v,l])=>{
+            const on = q.multi ? (ans[q.id]||[]).includes(v) : ans[q.id]===v;
+            return `<button type="button" class="chip ${on?'':''}" aria-pressed="${on}" data-q="${q.id}" data-v="${v}" data-multi="${!!q.multi}">${l}</button>`;
+          }).join('')}
+        </div>
+      </fieldset>`).join('') + `
+      <div class="flex gap12 wrapf center">
+        <button class="btn btn--white btn--sm" id="q-reset">Recomeçar</button>
+        <span class="small" id="q-progress"></span>
+      </div>`;
+    S.$$('#quiz .chip').forEach(b=>b.addEventListener('click',()=>{
+      const qid=b.dataset.q, v=b.dataset.v, multi=b.dataset.multi==='true';
+      if (multi){
+        const arr = ans[qid] || [];
+        const i = arr.indexOf(v);
+        if(i>=0) arr.splice(i,1); else arr.push(v);
+        ans[qid]=arr;
+      } else ans[qid]=v;
+      quizRender(); recommend();
+    }));
+    S.$('#q-reset').addEventListener('click',()=>{
+      Object.keys(ans).forEach(k=>delete ans[k]); quizRender(); recommend();
+    });
+    const answered = Q.filter(q=>ans[q.id] && (q.multi ? ans[q.id].length : true)).length;
+    S.$('#q-progress').textContent = `${answered} de ${Q.length} respondidas`;
+  }
+
+  function recommend(){
+    const box = S.$('#result');
+    const who = ans.who, size = ans.size, reach = ans.reach, feats = ans.feat||[];
+    if (!who) {
+      box.innerHTML = `<span class="eyebrow" style="color:#8FA6CE">Recomendação</span>
+        <p class="lead mt8" style="font-size:15px">Comece dizendo quem você é.</p>`;
+      return;
+    }
+
+    let rec, why = [];
+    if (who === 'estudante') { rec = 'student'; why.push('SET Student é gratuito para estudantes com vínculo acadêmico comprovado.'); }
+    else if (who === 'profissional') { rec = 'profissional'; why.push('O SET Profissional é o projeto de marketplace para divulgar serviços e atender atletas.'); }
+    else if (who === 'atleta') {
+      rec = (reach === 'int' || reach === 'both') ? 'atleta-pro' : 'atleta-base';
+      why.push(reach === 'int' || reach === 'both'
+        ? 'Você indicou atuação internacional: o Atleta Pro inclui rankings e histórico de lutas para fora do país.'
+        : 'Para acompanhar o próprio perfil e o cenário nacional, o Atleta Base cobre o essencial.');
+    } else {
+      const needConnect = feats.includes('comunicacao');
+      const large = size === '26-60';
+      rec = (needConnect || large) ? 'geral-avancado' : 'geral-basico';
+      why.push(needConnect
+        ? 'Você marcou comunicação com o atleta: o SET Connect está no Geral Avançado.'
+        : 'Para gestão, performance e saúde sem comunicação automatizada, o Geral Básico atende.');
+      if (large) why.push('Acima de 25 atletas, o plano é o Geral Avançado, que inclui até 60 atletas.');
+      else why.push('O Geral Básico inclui até 25 atletas em valor fechado.');
+      if (feats.includes('analise')) why.push('O SET Scout faz parte dos planos de equipe. A SET TV e o SET Play estão em desenvolvimento.');
+    }
+
+    const p = PL.find(x=>x.id===rec);
+    const total = p.p;
+
+    const pending = feats.includes('comunicacao') && rec==='geral-basico';
+
+    box.innerHTML = `
+      <span class="eyebrow" style="color:#8FA6CE">Plano recomendado</span>
+      <h3 style="margin:10px 0 6px">${p.n}</h3>
+      <div style="font-size:clamp(28px,3.4vw,40px);font-weight:800;letter-spacing:-.045em">
+        ${p.p ? S.brl(total) : 'Gratuito'}<span style="font-size:13px;font-weight:700;opacity:.5;letter-spacing:0"> ${p.p?p.unit:''}</span>
+      </div>
+      ${p.incl?`<p class="small">Inclui até ${p.incl} atletas · no anual, ${S.brl(p.pa)}/mês</p>`:''}
+      <ul class="marks mt16">${why.map(w=>`<li>${w}</li>`).join('')}</ul>
+      <div class="divider" style="margin:18px 0"></div>
+      <ul class="marks">${p.f.slice(0,5).map(f=>`<li>${f}</li>`).join('')}</ul>
+      ${p.not && p.not.length ? `<p class="small mt16" style="opacity:.7">Não incluído: ${p.not.join(', ')}.</p>`:''}
+      ${pending?`<p class="small mt16" style="color:#F0B23F">Você marcou comunicação: considere o Geral Avançado.</p>`:''}
+      <div class="mt24 flex gap8 wrapf">
+        <a class="btn btn--white btn--sm" href="#interest" id="rec-go">Solicitar este plano</a>
+        <a class="btn btn--ghost btn--sm" href="#calc">Calcular atletas</a>
+      </div>
+      <p class="small mt16" style="opacity:.7">A recomendação considera apenas recursos existentes ou declarados como previstos. Módulos a confirmar não entram como certeza.</p>`;
+    S.$('#rec-go').addEventListener('click',()=>{ S.$('#f-plan').value = p.id; journey(); });
+  }
+  quizRender(); recommend();
+
+  /* ---------- calculadora ---------- */
+  let planId = 'geral-basico';
+  let anual = false;
+  function calc(){
+    const p = PL.find(x=>x.id===planId);
+    const max = p.incl || 25;
+    const rng = S.$('#ath');
+    rng.max = max;
+    let n = Number(rng.value);
+    if (n > max) { n = max; rng.value = max; }
+    const total = anual ? p.pa : p.p;
+    const avg = total / n;
+
+    S.$('#athv').textContent = n;
+    rng.style.setProperty('--pct', ((n-1)/(max-1)*100)+'%');
+
+    S.$('#calcrow').innerHTML = `
+      <div><span>Plano ${p.n.replace('SET ','')} (inclui até ${max} atletas)</span><b>${S.brl(total)}</b></div>
+      <div><span>Cobrança</span><b>${anual?'anual (-20%)':'mensal'}</b></div>
+      <div><span><b>Total por mês</b></span><b>${S.brl(total)}</b></div>`;
+
+    S.$('#bigprice').textContent = S.brl(total);
+    S.$('#bigsub').textContent = `${anual?'no plano anual':'por mês'} · ${n} ${n>1?'atletas':'atleta'} (o plano inclui até ${max})`;
+
+    S.$('#sumrows').innerHTML = `
+      <div><span>Quantidade de atletas</span><b>${n}</b></div>
+      <div><span>Valor do plano (${anual?'anual':'mensal'})</span><b>${S.brl(total)}</b></div>
+      <div><span>Atletas incluídos</span><b>até ${max}</b></div>
+      <div><span>Valor por mês</span><b>${S.brl(total)}</b></div>`;
+    S.$('#avg').innerHTML = `Custo médio por atleta: <b>${S.brl(avg)}</b> por mês.`;
+    S.$('#avg').style.cssText = 'font-size:14px;font-weight:600;color:var(--ink)';
+
+    // comparação
+    const b = PL.find(x=>x.id==='geral-basico'), a = PL.find(x=>x.id==='geral-avancado');
+    S.$('#cmprows').innerHTML = `
+      <div><span>Geral Básico (até ${b.incl})</span><b>${S.brl(b.p)}</b></div>
+      <div><span>Geral Avançado (até ${a.incl})</span><b>${S.brl(a.p)}</b></div>
+      <div><span>Diferença</span><b>${S.brl(a.p-b.p)}</b></div>`;
+
+    calcState = { plan:p, n, total };
+  }
+
+  S.$$('#plansel button').forEach(b=>b.addEventListener('click',()=>{
+    S.$$('#plansel button').forEach(x=>x.setAttribute('aria-selected','false'));
+    b.setAttribute('aria-selected','true');
+    planId = b.dataset.p; calc();
+  }));
+  S.$('#ath').addEventListener('input', calc);
+  const tob = S.$('#ano');
+  if (tob) S.$$('#ano button').forEach(b=>b.addEventListener('click',()=>{
+    S.$$('#ano button').forEach(x=>x.setAttribute('aria-selected','false'));
+    b.setAttribute('aria-selected','true');
+    anual = b.dataset.a === 'ano'; calc();
+  }));
+  let calcState = {};
+
+  S.$('#gointerest').addEventListener('click', ()=>{
+    S.$('#f-plan').value = planId;
+    S.$('#f-ath').value = S.$('#ath').value;
+    journey();
+    S.$('#interest').scrollIntoView({behavior:'smooth'});
+  });
+
+  /* ---------- comparador ---------- */
+  const defaultPlans = ['geral-basico','geral-avancado','atleta-pro'];
+  let chosen = [...defaultPlans];
+
+  const FEATURES = [
+    ['Perfil esportivo e histórico do atleta', { 'atleta-base':'yes','atleta-pro':'yes','geral-basico':'yes','geral-avancado':'yes','profissional':'no','student':'no' }],
+    ['Rankings nacionais', { 'atleta-base':'yes','atleta-pro':'yes','geral-basico':'no','geral-avancado':'no','profissional':'no','student':'no' }],
+    ['Rankings internacionais', { 'atleta-base':'no','atleta-pro':'yes','geral-basico':'no','geral-avancado':'no','profissional':'no','student':'no' }],
+    ['Histórico de lutas', { 'atleta-base':'no','atleta-pro':'yes','geral-basico':'no','geral-avancado':'no','profissional':'no','student':'no' }],
+    ['Gestão da equipe e comissão', { 'atleta-base':'no','atleta-pro':'no','geral-basico':'yes','geral-avancado':'yes','profissional':'yes','student':'no' }],
+    ['Planejamento e treinamentos', { 'atleta-base':'no','atleta-pro':'no','geral-basico':'yes','geral-avancado':'yes','profissional':'no','student':'no' }],
+    ['Check-ins e monitoramento', { 'atleta-base':'no','atleta-pro':'no','geral-basico':'yes','geral-avancado':'yes','profissional':'no','student':'no' }],
+    ['Avaliações e avaliação física', { 'atleta-base':'no','atleta-pro':'no','geral-basico':'yes','geral-avancado':'yes','profissional':'no','student':'no' }],
+    ['SET Jump', { 'atleta-base':'no','atleta-pro':'no','geral-basico':'yes','geral-avancado':'yes','profissional':'no','student':'no' }],
+    ['SET Jump Pro 2', { 'atleta-base':'no','atleta-pro':'no','geral-basico':'dev','geral-avancado':'dev','profissional':'no','student':'no' }],
+    ['SET Connect', { 'atleta-base':'no','atleta-pro':'no','geral-basico':'no','geral-avancado':'yes','profissional':'tbd','student':'no' }],
+    ['SET API', { 'atleta-base':'no','atleta-pro':'no','geral-basico':'no','geral-avancado':'plan','profissional':'no','student':'no' }],
+    ['SET Motion', { 'atleta-base':'no','atleta-pro':'no','geral-basico':'tbd','geral-avancado':'tbd','profissional':'no','student':'no' }],
+    ['Automações autorizadas', { 'atleta-base':'no','atleta-pro':'no','geral-basico':'no','geral-avancado':'yes','profissional':'no','student':'no' }],
+    ['Agenda e divulgação de serviços', { 'atleta-base':'no','atleta-pro':'no','geral-basico':'no','geral-avancado':'no','profissional':'yes','student':'no' }],
+    ['Inteligência artificial', { 'atleta-base':'plan','atleta-pro':'yes','geral-basico':'no','geral-avancado':'dev','profissional':'yes','student':'no' }],
+    ['Biblioteca científica e trilhas', { 'atleta-base':'no','atleta-pro':'no','geral-basico':'no','geral-avancado':'no','profissional':'no','student':'yes' }],
+    ['Atletas incluídos', { 'atleta-base':'—','atleta-pro':'—','geral-basico':'até 25','geral-avancado':'até 60','profissional':'—','student':'—' }]
+  ];
+
+  const CELL = {
+    yes:'<span class="badge badge--live">Incluído</span>',
+    no:'<span class="badge badge--tbd">Não incluído</span>',
+    dev:'<span class="badge badge--dev">Em desenvolvimento</span>',
+    plan:'<span class="badge badge--plan">A confirmar</span>'
+  };
+
+  function cmpRender(){
+    S.$('#cmpsel').innerHTML = PL.map(p=>`
+      <button type="button" class="chip" aria-pressed="${chosen.includes(p.id)}" data-p="${p.id}">${p.n.replace('SET ','')}</button>`).join('');
+    S.$$('#cmpsel .chip').forEach(b=>b.addEventListener('click',()=>{
+      const id=b.dataset.p, i=chosen.indexOf(id);
+      if(i>=0){ if(chosen.length<=1){ S.toast('Mantenha ao menos um plano.'); return; } chosen.splice(i,1); }
+      else { if(chosen.length>=3){ S.toast('Compare até três planos por vez.'); return; } chosen.push(id); }
+      cmpRender();
+    }));
+
+    const cols = chosen.map(id=>PL.find(p=>p.id===id));
+    S.$('#cmptable').innerHTML = `<table>
+      <thead><tr><th>Funcionalidade</th>${cols.map(c=>`<th>${c.n}</th>`).join('')}</tr></thead>
+      <tbody>
+        ${FEATURES.map(([name, obj])=>`<tr>
+          <td style="font-weight:600">${name}</td>
+          ${cols.map(c=>{
+            const v = obj[c.id];
+            if (v==='yes'||v==='no'||v==='dev'||v==='plan') return `<td>${CELL[v]}</td>`;
+            return `<td class="mono" style="font-weight:700">${v}</td>`;
+          }).join('')}
+        </tr>`).join('')}
+      </tbody></table>`;
+  }
+  cmpRender();
+
+  /* ---------- jornada ---------- */
+  function journey(){
+    const plan = PL.find(p=>p.id===S.$('#f-plan').value) || PL.find(p=>p.id==='geral-basico');
+    const isTeam = plan.id==='geral-basico'||plan.id==='geral-avancado';
+    S.$('#athwrap').hidden = !isTeam;
+    const n = isTeam ? Number(S.$('#f-ath').value||(plan.incl||25)) : 1;
+    const total = plan.p;
+
+    S.$('#jsum').innerHTML = `
+      <div><span>Plano</span><b>${plan.n}</b></div>
+      ${isTeam?`<div><span>Atletas</span><b>${n} (inclui até ${plan.incl})</b></div>`:''}
+      <div><span>Valor mensal</span><b>${plan.p?S.brl(total):'Gratuito'}</b></div>`;
+
+    S.$('#step2').className = 'badge ' + (isTeam ? 'badge--live' : 'badge--tbd');
+  }
+  S.$('#f-plan').innerHTML = PL.map(p=>`<option value="${p.id}">${p.n} · ${p.p?S.brl(p.p)+p.unit:p.unit}</option>`).join('');
+  S.$('#f-plan').addEventListener('change', journey);
+  S.$('#f-ath').addEventListener('input', journey);
+  journey();
+
+  S.$('#intform').addEventListener('submit', e=>{
+    e.preventDefault();
+    const name = S.$('#f-name').value.trim();
+    const email = S.$('#f-email').value.trim();
+    if (!name) { S.toast('Informe seu nome.'); S.$('#f-name').focus(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { S.toast('Informe um e-mail válido.'); S.$('#f-email').focus(); return; }
+    if (!S.$('#f-terms').checked) { S.toast('Marque o aceite para continuar.'); return; }
+
+    const plan = PL.find(p=>p.id===S.$('#f-plan').value);
+    const isTeam = plan.id==='geral-basico'||plan.id==='geral-avancado';
+    const n = isTeam ? Number(S.$('#f-ath').value||(plan.incl||25)) : 1;
+    const total = plan.p;
+
+    const payload = {
+      name, email, plan: plan.n, planId: plan.id, athletes: n, total,
+      team: S.$('#f-team').value.trim(), note: S.$('#f-why').value.trim(), status:'nova'
+    };
+    S.saveInterest(payload);
+
+    S.$('#intform').hidden = true;
+    const ok = S.$('#intok');
+    ok.hidden = false;
+    ok.innerHTML = `<div class="demo--light" style="border:1px solid var(--line-l);border-radius:var(--r-l);padding:clamp(20px,2.4vw,32px)">
+      <span class="badge badge--live">solicitação registrada</span>
+      <h3 style="margin:14px 0 8px">Recebemos, ${S.esc(name)}.</h3>
+      <p class="small">Plano ${plan.n} · ${plan.p?S.brl(total)+'/mês':'gratuito'}${isTeam?' · '+n+' atletas':''}.</p>
+      <p class="small mt16">Esta solicitação ficou registrada neste navegador e aparece no painel administrativo do protótipo. Nenhum pagamento foi processado.</p>
+      <div class="flex gap8 wrapf mt24">
+        <a class="btn btn--ink btn--sm" href="https://kihap-tpf.vercel.app/site/">Conhecer o app</a>
+        <button class="btn btn--outline btn--sm" id="again">Fazer outra solicitação</button>
+      </div>
+    </div>`;
+    S.$('#again').addEventListener('click',()=>{
+      ok.hidden = true; S.$('#intform').hidden = false; S.$('#intform').reset(); journey();
+    });
+    S.toast('Solicitação registrada nesta demonstração.');
+  });
+
+  // acordeão
+  S.$$('.acc__btn').forEach(b=>b.addEventListener('click',()=>{
+    const body = b.nextElementSibling;
+    const open = !body.hidden;
+    body.hidden = open;
+    b.querySelector('i').textContent = open ? '+' : '–';
+  }));
+
+  const io = new IntersectionObserver(en=>en.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
+  S.$$('.rv:not(.in)').forEach(el=>io.observe(el));
+})();
+</script>
+</body>
+</html>
