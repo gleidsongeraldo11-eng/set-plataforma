@@ -307,7 +307,7 @@
         const vals = role==='tecnico' ? a.load7.map(v=>Math.round(v*100)) : [a.jump-2.4, a.jump-1.1, a.jump-1.8, a.jump-0.6, a.jump, a.jump-1.4, a.jump];
         const labels = ['S1','S2','S3','S4','S5','S6','S7'];
         const max = Math.max(...vals)*1.1;
-        el.innerHTML = vals.map((v,i)=>`<div class="b ${i===vals.length-1?'hot':''}"><b>${role==='tecnico'?v:S.num(v,1)}</b><i style="height:${Math.round(v/max*360/3.6)}%"></i><span>${labels[i]}</span></div>`).join('');
+        el.innerHTML = vals.map((v,i)=>`<div class="b ${i===vals.length-1?'hot':''}"><b>${role==='tecnico'?v:S.num(v,1)}</b><i style="height:${Math.round(v/max*100)}%"></i><span>${labels[i]}</span></div>`).join('');
       }
     }
     if (role==='nutri') {
