@@ -215,7 +215,7 @@
           <span class="eyebrow">Resumo da solicitação</span>
           <div class="rows mt16" id="jsum"></div>
           <div class="divider"></div>
-          <p class="small">Ao enviar, a solicitação fica registrada neste navegador e aparece no painel administrativo do protótipo. Nenhum dado é enviado para o app oficial do SET.</p>
+          <p class="small">Ao enviar, a sua solicitação vai para a equipe do SET pelo e-mail setinteligenciaesportiva@gmail.com. Nenhum dado é enviado para o app oficial do SET.</p>
         </div>
       </aside>
     </div>
@@ -256,6 +256,22 @@
 (function(){
   const S = window.SET;
   const PL = S.PLANS;
+
+  // Envio real das solicitações para o e-mail do SET (FormSubmit, sem backend).
+  const FS_MAIL = 'setinteligenciaesportiva@gmail.com';
+  const FS_URL = 'https://formsubmit.co/ajax/' + FS_MAIL;
+  async function fsSend(data){
+    const r = await fetch(FS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(Object.assign({ _captcha: 'false', _template: 'table' }, data))
+    });
+    if (!r.ok) throw new Error('http ' + r.status);
+    const j = await r.json().catch(function(){ return {}; });
+    if (String(j.success) === 'false') throw new Error('recusado');
+    return j;
+  }
+
 
   /* ---------- cards ---------- */
   S.$('#cards').innerHTML = PL.map(p=>`
@@ -513,7 +529,7 @@
   S.$('#f-ath').addEventListener('input', journey);
   journey();
 
-  S.$('#intform').addEventListener('submit', e=>{
+  S.$('#intform').addEventListener('submit', async e=>{
     e.preventDefault();
     const name = S.$('#f-name').value.trim();
     const email = S.$('#f-email').value.trim();
@@ -526,29 +542,58 @@
     const n = isTeam ? Number(S.$('#f-ath').value||(plan.incl||25)) : 1;
     const total = plan.p;
 
-    const payload = {
-      name, email, plan: plan.n, planId: plan.id, athletes: n, total,
-      team: S.$('#f-team').value.trim(), note: S.$('#f-why').value.trim(), status:'nova'
-    };
+    const team = S.$('#f-team').value.trim(), note = S.$('#f-why').value.trim();
+    const payload = { name, email, plan: plan.n, planId: plan.id, athletes: n, total, team, note, status:'nova' };
     S.saveInterest(payload);
 
-    S.$('#intform').hidden = true;
+    const btn = S.$('#intform').querySelector('button[type=submit]');
+    const rotulo = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Enviando...'; }
+
     const ok = S.$('#intok');
-    ok.hidden = false;
-    ok.innerHTML = `<div class="demo--light" style="border:1px solid var(--line-l);border-radius:var(--r-l);padding:clamp(20px,2.4vw,32px)">
-      <span class="badge badge--live">solicitação registrada</span>
-      <h3 style="margin:14px 0 8px">Recebemos, ${S.esc(name)}.</h3>
-      <p class="small">Plano ${plan.n} · ${plan.p?S.brl(total)+'/mês':'gratuito'}${isTeam?' · '+n+' atletas':''}.</p>
-      <p class="small mt16">Esta solicitação ficou registrada neste navegador e aparece no painel administrativo do protótipo. Nenhum pagamento foi processado.</p>
-      <div class="flex gap8 wrapf mt24">
-        <a class="btn btn--ink btn--sm" href="https://kihap-tpf.vercel.app/site/">Conhecer o app</a>
-        <button class="btn btn--outline btn--sm" id="again">Fazer outra solicitação</button>
-      </div>
-    </div>`;
-    S.$('#again').addEventListener('click',()=>{
-      ok.hidden = true; S.$('#intform').hidden = false; S.$('#intform').reset(); journey();
-    });
-    S.toast('Solicitação registrada nesta demonstração.');
+    const resumo = 'Plano: ' + plan.n + ' · ' + (plan.p ? S.brl(total)+'/mês' : 'gratuito') + (isTeam ? ' · ' + n + ' atletas' : '') + (team ? ' · Equipe: ' + team : '');
+
+    try {
+      await fsSend({
+        _subject: 'SET · Solicitação de plano — ' + plan.n + ' — ' + name,
+        _replyto: email,
+        Formulario: 'Solicitação de plano',
+        Nome: name, 'E-mail': email, Plano: plan.n,
+        'Preço mensal': plan.p ? S.brl(total) : 'gratuito',
+        'Atletas': String(n), 'Equipe ou projeto': team || '(não informado)',
+        'Como pretende usar': note || '(não informado)',
+        'Aceitou os termos': S.$('#f-terms').checked ? 'sim' : 'não',
+        'Enviado em': new Date().toLocaleString('pt-BR')
+      });
+      S.$('#intform').hidden = true;
+      ok.hidden = false;
+      ok.innerHTML = `<div class="demo--light" style="border:1px solid var(--line-l);border-radius:var(--r-l);padding:clamp(20px,2.4vw,32px)">
+        <span class="badge badge--live">solicitação enviada</span>
+        <h3 style="margin:14px 0 8px">Recebemos, ${S.esc(name)}.</h3>
+        <p class="small">Plano ${plan.n} · ${plan.p?S.brl(total)+'/mês':'gratuito'}${isTeam?' · '+n+' atletas':''}.</p>
+        <p class="small mt16">Sua solicitação foi enviada para a equipe do SET. Nenhum pagamento foi processado, e vamos responder no e-mail <b>${S.esc(email)}</b>.</p>
+        <div class="flex gap8 wrapf mt24">
+          <button class="btn btn--outline btn--sm" id="again">Fazer outra solicitação</button>
+        </div>
+      </div>`;
+      S.$('#again').addEventListener('click',()=>{
+        ok.hidden = true; S.$('#intform').hidden = false; S.$('#intform').reset(); journey();
+      });
+      S.toast('Solicitação enviada para o SET.');
+    } catch (err) {
+      if (btn) { btn.disabled = false; btn.textContent = rotulo; }
+      const wa = 'https://wa.me/5584920079552?text=' + encodeURIComponent('Olá! Sou ' + name + ' (' + email + '). Quero o plano ' + plan.n + '. ' + resumo);
+      const mail = 'mailto:setinteligenciaesportiva@gmail.com?subject=' + encodeURIComponent('SET · Solicitação de plano — ' + plan.n) + '&body=' + encodeURIComponent(resumo + '\n\n' + email + (note ? '\n\n' + note : ''));
+      ok.hidden = false;
+      ok.innerHTML = `<div class="demo--light" style="border:1px solid var(--line-l);border-radius:var(--r-l);padding:clamp(20px,2.4vw,32px)">
+        <h3 style="margin:0 0 8px">Não consegui enviar agora.</h3>
+        <p class="small">Sua solicitação não saiu. Tente de novo em instantes ou mande direto para a equipe do SET:</p>
+        <div class="flex gap8 wrapf mt16">
+          <a class="btn btn--ink btn--sm" href="${wa}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+          <a class="btn btn--outline btn--sm" href="${mail}">Enviar por e-mail</a>
+        </div>
+      </div>`;
+    }
   });
 
   // acordeão
