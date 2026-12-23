@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel comercial — SET (protótipo)</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="icon" href="img/set-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/set.css">
+<style>
+  .adm{display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(16px,2.4vw,32px);align-items:start;
+    padding-top:96px;min-height:100vh}
+  @media (max-width:900px){.adm{grid-template-columns:1fr;padding-top:88px}}
+  .admnav{position:sticky;top:96px;display:grid;gap:4px;border:1px solid rgba(255,255,255,.1);
+    border-radius:var(--r-m);padding:10px;background:rgba(255,255,255,.02)}
+  .admnav button{background:none;border:0;text-align:left;padding:11px 14px;border-radius:8px;
+    font-size:14px;font-weight:700;color:#C3CBD8;cursor:pointer;transition:all .2s}
+  .admnav button:hover{background:rgba(255,255,255,.07);color:#fff}
+  .admnav button[aria-current="page"]{background:#fff;color:#0A0A0A}
+  .gate{max-width:420px;margin:16vh auto;padding:clamp(24px,3vw,36px);border:1px solid rgba(255,255,255,.14);
+    border-radius:var(--r-l);background:#0D1420}
+  .admsec[hidden]{display:none}
+  .rowline{display:grid;grid-template-columns:1.6fr .8fr .8fr auto;gap:12px;align-items:center;
+    padding:12px 0;border-bottom:1px solid rgba(255,255,255,.09);font-size:14px}
+  .rowline input{font-size:13.5px;padding:9px 11px}
+  .statgrid2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .statcard{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:16px;background:rgba(255,255,255,.03)}
+  .statcard b{font-size:26px;letter-spacing:-.04em;display:block;font-variant-numeric:tabular-nums}
+  .statcard span{font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;opacity:.55}
+  .mini{font-size:11.5px;color:#9AA4B4}
+  .stage{display:flex;gap:6px;flex-wrap:wrap}
+  .stage button{border:1px solid rgba(255,255,255,.16);background:transparent;color:#C3CBD8;
+    border-radius:6px;padding:5px 9px;font-size:11px;font-weight:800;letter-spacing:.06em;
+    text-transform:uppercase;cursor:pointer}
+  .stage button[aria-pressed="true"]{background:#fff;color:#0A0A0A;border-color:#fff}
+  .miniTbl{width:100%;font-size:13px;min-width:640px}
+  .miniTbl th,.miniTbl td{padding:10px 12px}
+</style>
+</head>
+<body data-theme="dark">
+<div id="site-top"></div>
+
+<div class="wrap adm">
+
+  <!-- GATE -->
+  <div id="gate" class="gate" style="grid-column:1/-1">
+    <div class="flex gap12 center" style="margin-bottom:16px">
+      <span class="badge badge--plan">protótipo</span>
+      <span class="mini">área administrativa</span>
+    </div>
+    <h2 style="font-size:clamp(22px,2.6vw,30px)">Painel comercial do SET</h2>
+    <p class="small mt16">Esta é uma área de demonstração do protótipo comercial. A proteção aqui é uma chave local: não há servidor, autenticação real nem banco de dados.</p>
+    <form id="gateform" class="mt24" novalidate>
+      <label class="fl">Chave de acesso
+        <input type="password" id="gkey" autocomplete="current-password" placeholder="Digite a chave do protótipo">
+        <span class="hint">A chave de demonstração está indicada na conversa, não no código. Sem servidor, ela não protege dado real.</span>
+      </label>
+      <button class="btn btn--white btn--block mt16" type="submit">Entrar</button>
+    </form>
+  </div>
+
+  <!-- APP -->
+  <div id="app" hidden style="display:contents">
+    <nav class="admnav" aria-label="Seções administrativas">
+      <button data-s="vis" aria-current="page">Visão geral</button>
+      <button data-s="plans">Planos e preços</button>
+      <button data-s="modules">Módulos e estágios</button>
+      <button data-s="interests">Solicitações de acesso</button>
+      <button data-s="amb">Embaixadores</button>
+      <button data-s="texts">Textos e imagens</button>
+      <button data-s="promo">Promoções</button>
+      <button data-s="data">Dados e backup</button>
+    </nav>
+
+    <main>
+      <!-- VISÃO -->
+      <section class="admsec" id="s-vis">
+        <div class="flex between center wrapf gap12">
+          <div><p class="eyebrow" style="color:#8FA6CE">Painel comercial</p>
+          <h2 style="font-size:clamp(24px,3vw,36px);margin-top:8px">Visão geral</h2></div>
+          <button class="btn btn--ghost btn--sm" id="logout">Sair</button>
+        </div>
+        <div class="statgrid2 mt24" id="stats"></div>
+        <div class="demo mt24">
+          <span class="eyebrow" style="color:#8FA6CE">Interesse por plano</span>
+          <div class="chart mt16" id="ch-plan"></div>
+          <p class="note">Contagem das solicitações registradas neste navegador. Nenhum dado real de cliente.</p>
+        </div>
+        <div class="demo mt16">
+          <span class="eyebrow" style="color:#8FA6CE">Últimas solicitações</span>
+          <div class="tbl-wrap mt16" style="border:0"><div id="last-int"></div></div>
+        </div>
+      </section>
+
+      <!-- PLANOS -->
+      <section class="admsec" id="s-plans" hidden>
+        <p class="eyebrow" style="color:#8FA6CE">Comercial</p>
+        <h2 style="font-size:clamp(24px,3vw,36px);margin:8px 0 8px">Planos e preços</h2>
+        <p class="small">Edite o valor mensal e o valor de atleta adicional. As mudanças ficam salvas neste navegador e valem para as páginas que leem a configuração.</p>
+        <div class="demo mt24" id="plan-editor"></div>
+        <p class="note">No lançamento, estes valores devem vir de um backend com histórico de alteração — não do navegador.</p>
+        <div class="flex gap8 mt16">
+          <button class="btn btn--ghost btn--sm" id="plan-reset">Restaurar valores originais</button>
+        </div>
+      </section>
+
+      <!-- MÓDULOS -->
+      <section class="admsec" id="s-modules" hidden>
+        <p class="eyebrow" style="color:#8FA6CE">Produto</p>
+        <h2 style="font-size:clamp(24px,3vw,36px);margin:8px 0 18px">Módulos e estágios</h2>
+        <p class="small">Atualize o estágio declarado de cada produto. A mudança aparece como "disponível", "em desenvolvimento", "planejado" ou "a confirmar" no site.</p>
+        <div class="demo mt24" id="mod-editor"></div>
+      </section>
+
+      <!-- SOLICITAÇÕES -->
+      <section class="admsec" id="s-interests" hidden>
+        <p class="eyebrow" style="color:#8FA6CE">Comercial</p>
+        <h2 style="font-size:clamp(24px,3vw,36px);margin:8px 0 8px">Solicitações de acesso</h2>
+        <p class="small">Cada envio do formulário de planos aparece aqui.</p>
+        <div class="tbl-wrap mt24"><div id="int-table"></div></div>
+        <div class="flex gap8 mt16">
+          <button class="btn btn--ghost btn--sm" id="int-csv">Baixar CSV</button>
+          <button class="btn btn--ghost btn--sm" id="int-clear">Limpar lista</button>
+        </div>
+      </section>
+
+      <!-- EMBAIXADORES -->
+      <section class="admsec" id="s-amb" hidden>
+        <p class="eyebrow" style="color:#8FA6CE">Programa</p>
+        <h2 style="font-size:clamp(24px,3vw,36px);margin:8px 0 8px">Embaixadores</h2>
+        <p class="small">Inscrições do programa inicial de oito vagas.</p>
+        <div class="statgrid2 mt24" id="amb-stats"></div>
+        <div class="tbl-wrap mt24"><div id="amb-table"></div></div>
+        <div class="flex gap8 mt16">
+          <button class="btn btn--ghost btn--sm" id="amb-csv">Baixar CSV</button>
+          <button class="btn btn--ghost btn--sm" id="amb-clear">Limpar lista</button>
+        </div>
+      </section>
+
+      <!-- TEXTOS -->
+      <section class="admsec" id="s-texts" hidden>
+        <p class="eyebrow" style="color:#8FA6CE">Conteúdo</p>
+        <h2 style="font-size:clamp(24px,3vw,36px);margin:8px 0 18px">Textos e imagens</h2>
+        <div class="demo">
+          <div class="grid" style="gap:16px">
+            <label class="fl">Título do topo (hero)
+              <input type="text" id="t-hero" value="SET — O futuro do esporte começa aqui.">
+            </label>
+            <label class="fl">Subtítulo do topo
+              <input type="text" id="t-sub" value="Tecnologia para quem vive o esporte.">
+            </label>
+            <label class="fl">Descrição institucional
+              <textarea id="t-desc">Inteligência esportiva para atletas, treinadores e equipes.</textarea>
+            </label>
+            <label class="fl">Imagem de abertura (caminho ou URL)
+              <input type="text" id="t-img" value="https://set-plataforma-teste.vercel.app/img/hero.jpg">
+              <span class="hint">Troca sugerida: usar sempre foto de atleta com uso autorizado.</span>
+            </label>
+            <button class="btn btn--white btn--sm" id="t-save">Salvar textos</button>
+          </div>
+        </div>
+        <p class="note">No protótipo, os textos são salvos localmente. A aplicação automática no site exige uma etapa de build.</p>
+      </section>
+
+      <!-- PROMOÇÕES -->
+      <section class="admsec" id="s-promo" hidden>
+        <p class="eyebrow" style="color:#8FA6CE">Comercial</p>
+        <h2 style="font-size:clamp(24px,3vw,36px);margin:8px 0 18px">Promoções</h2>
+        <div class="demo">
+          <p class="small">Uma promoção só entra no site depois de aprovada. Enquanto não estiver ativa, não aparece em nenhuma página.</p>
+          <div class="grid mt24" style="gap:16px">
+            <label class="fl">Nome da promoção
+              <input type="text" id="p-name" placeholder="Ex.: primeiro mês com desconto">
+            </label>
+            <label class="fl">Desconto (%)
+              <input type="number" id="p-off" min="1" max="90" value="20">
+            </label>
+            <label class="fl">Válida até
+              <input type="text" id="p-until" placeholder="2027-02-01">
+            </label>
+            <label class="flex gap8" style="font-size:13px;align-items:flex-start">
+              <input type="checkbox" id="p-active" style="width:18px;height:18px;margin-top:2px;flex:none">
+              <span>Ativar esta promoção no site</span>
+            </label>
+            <button class="btn btn--white btn--sm" id="p-save">Salvar promoção</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- DADOS -->
+      <section class="admsec" id="s-data" hidden>
+        <p class="eyebrow" style="color:#8FA6CE">Operação</p>
+        <h2 style="font-size:clamp(24px,3vw,36px);margin:8px 0 18px">Dados e backup</h2>
+        <div class="demo">
+          <p class="small">Tudo o que o protótipo guarda fica no localStorage deste navegador. Exporte antes de limpar.</p>
+          <div class="flex gap8 wrapf mt24">
+            <button class="btn btn--white btn--sm" id="d-export">Exportar JSON</button>
+            <button class="btn btn--ghost btn--sm" id="d-import">Importar JSON</button>
+            <input type="file" id="d-file" accept="application/json" hidden>
+            <button class="btn btn--ghost btn--sm" id="d-clear">Limpar tudo</button>
+          </div>
+          <div class="divider" style="margin:24px 0"></div>
+          <p class="small"><b>Importante:</b> este painel não está conectado ao banco de dados esportivo do SET. Nenhum atleta, treino ou dado de saúde passa por aqui.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="site-foot"></div>
+<script src="js/set-core.js"></script>
+<script>
+(function(){
+  const S = window.SET;
+  const KEY = 'set2027';           // chave do protótipo
+  const SESSION = 'set.admin.on';
+
+  /* ---------- gate ---------- */
+  const gate = S.$('#gate'), app = S.$('#app');
+  function open(){
+    gate.style.display = 'none';
+    app.hidden = false;
+    S.$('.top')?.style.setProperty('display','none');
+    S.$('.adm')?.style.setProperty('padding-top','24px');
+    boot();
+  }
+  S.$('#gateform').addEventListener('submit', e=>{
+    e.preventDefault();
+    const v = S.$('#gkey').value;
+    if (v !== KEY) { S.toast('Chave incorreta.'); S.$('#gkey').value=''; return; }
+    S.store.set('admin.on', true); open();
+  });
+  if (S.store.get('admin.on', false)) open();
+
+  /* ---------- navegação ---------- */
+  let curSec = 'vis';
+  S.$$('.admnav button').forEach(b=>b.addEventListener('click',()=>{
+    curSec = b.dataset.s;
+    S.$$('.admnav button').forEach(x=>x.removeAttribute('aria-current'));
+    b.setAttribute('aria-current','page');
+    S.$$('.admsec').forEach(s=>s.hidden = s.id !== 's-'+curSec);
+    render();
+  }));
+  S.$('#logout').addEventListener('click', ()=>{
+    S.store.set('admin.on', false);
+    app.hidden = true;
+    gate.style.display = '';
+    S.$('#gkey').value = '';
+    S.toast('Sessão encerrada.');
+  });
+
+  /* ---------- config ---------- */
+  function cfg(){
+    return Object.assign({
+      plans: S.PLANS.map(p=>({ id:p.id, n:p.n, p:p.p, pa:p.pa||null, incl:p.incl||null })),
+      modules: S.MODULES.map(m=>({ id:m.id, n:m.n, st:m.st })),
+      texts: { hero:'SET — O futuro do esporte começa aqui.', sub:'Tecnologia para quem vive o esporte.',
+               desc:'Inteligência esportiva para atletas, treinadores e equipes.', img:'https://set-plataforma-teste.vercel.app/img/hero.jpg' },
+      promo: { name:'', off:20, until:'', active:false }
+    }, S.store.get('cfg', {}));
+  }
+  function saveCfg(c){ S.store.set('cfg', c); }
+
+  /* ---------- render ---------- */
+  function render(){
+    if (curSec === 'vis') stats();
+    if (curSec === 'plans') planEditor();
+    if (curSec === 'modules') modEditor();
+    if (curSec === 'interests') intTable();
+    if (curSec === 'amb') ambTable();
+    if (curSec === 'texts') textsFill();
+    if (curSec === 'promo') promoFill();
+  }
+
+  function stats(){
+    const ints = S.store.get('interests', []);
+    const ambs = S.store.get('ambassadors', []);
+    const mrr = ints.reduce((a,b)=>a+(b.total||0),0);
+    S.$('#stats').innerHTML = `
+      <div class="statcard"><span>Solicitações</span><b>${ints.length}</b></div>
+      <div class="statcard"><span>Embaixadores</span><b>${ambs.length}</b></div>
+      <div class="statcard"><span>MRR potencial</span><b>${S.brl(mrr)}</b></div>
+      <div class="statcard"><span>Atletas somados</span><b>${ints.reduce((a,b)=>a+(b.athletes||0),0)}</b></div>`;
+
+    const byPlan = {};
+    ints.forEach(i=> byPlan[i.planId] = (byPlan[i.planId]||0)+1);
+    const ids = Object.keys(byPlan);
+    if (!ids.length) {
+      S.$('#ch-plan').innerHTML = '<p class="small">Nenhuma solicitação registrada ainda.</p>';
+    } else {
+      const mx = Math.max(...ids.map(i=>byPlan[i]));
+      S.$('#ch-plan').innerHTML = ids.map(id=>{
+        const p = S.PLANS.find(x=>x.id===id);
+        return `<div class="b"><b>${byPlan[id]}</b><i style="height:${Math.round(byPlan[id]/mx*100)}%"></i><span>${(p?p.n:id).replace('SET ','')}</span></div>`;
+      }).join('');
+    }
+
+    S.$('#last-int').innerHTML = ints.length ? `<table class="miniTbl">
+      <thead><tr><th>Nome</th><th>Plano</th><th>Atletas</th><th>Total</th><th>Data</th></tr></thead>
+      <tbody>${ints.slice(-6).reverse().map(i=>`<tr>
+        <td>${S.esc(i.name)}</td><td>${S.esc(i.plan)}</td><td class="num">${i.athletes}</td>
+        <td class="num">${S.brl(i.total)}</td><td class="small">${new Date(i.at).toLocaleDateString('pt-BR')}</td>
+      </tr>`).join('')}</tbody></table>` : '<p class="small">Nenhuma solicitação ainda.</p>';
+  }
+
+  function planEditor(){
+    const c = cfg();
+    S.$('#plan-editor').innerHTML = c.plans.map(p=>`
+      <div class="rowline">
+        <div><b>${p.n}</b><div class="mini">${p.id}</div></div>
+        <label class="fl" style="font-size:11px">Mensal<input type="number" step="0.01" min="0" value="${p.p}" data-plan="${p.id}" data-k="p"></label>
+        <label class="fl" style="font-size:11px">Anual /mês<input type="number" step="0.01" min="0" value="${p.pa??''}" data-plan="${p.id}" data-k="pa" ${p.pa===null?'disabled':''}></label>
+        <span class="mini">${p.incl?'até '+p.incl+' atletas':'sem limite de atletas'}</span>
+      </div>`).join('');
+    S.$$('#plan-editor input').forEach(inp=>inp.addEventListener('change', ()=>{
+      const c2 = cfg();
+      const pl = c2.plans.find(x=>x.id===inp.dataset.plan);
+      const v = inp.value === '' ? null : Number(inp.value);
+      if (inp.dataset.k === 'p') pl.p = v;
+      else pl.pa = v;
+      saveCfg(c2); S.toast('Preço atualizado (local).');
+    }));
+  }
+  S.$('#plan-reset').addEventListener('click', ()=>{
+    const c = cfg();
+    c.plans = S.PLANS.map(p=>({ id:p.id, n:p.n, p:p.p, pa:p.pa||null, incl:p.incl||null }));
+    saveCfg(c); planEditor(); S.toast('Valores originais restaurados.');
+  });
+
+  function modEditor(){
+    const c = cfg();
+    const LABEL = { live:'Disponível', dev:'Em desenvolvimento', plan:'Planejado', tbd:'A confirmar' };
+    S.$('#mod-editor').innerHTML = c.modules.map(m=>`
+      <div class="rowline" style="grid-template-columns:1.4fr auto">
+        <div><b>${m.n}</b> <span class="mini">· ${m.id}</span></div>
+        <div class="stage" data-m="${m.id}">
+          ${['live','dev','plan','tbd'].map(k=>`<button data-k="${k}" aria-pressed="${m.st===k}">${LABEL[k]}</button>`).join('')}
+        </div>
+      </div>`).join('');
+    S.$$('#mod-editor .stage button').forEach(b=>b.addEventListener('click', ()=>{
+      const c2 = cfg();
+      const mid = b.closest('.stage').dataset.m;
+      c2.modules.find(x=>x.id===mid).st = b.dataset.k;
+      saveCfg(c2); modEditor(); S.toast('Estágio atualizado.');
+    }));
+  }
+
+  function intTable(){
+    const ints = S.store.get('interests', []);
+    if (!ints.length) { S.$('#int-table').innerHTML = '<p class="small" style="padding:16px">Nenhuma solicitação registrada.</p>'; return; }
+    S.$('#int-table').innerHTML = `<table class="miniTbl">
+      <thead><tr><th>Data</th><th>Nome</th><th>E-mail</th><th>Equipe</th><th>Plano</th><th>Atletas</th><th>Total</th><th>Obs.</th><th></th></tr></thead>
+      <tbody>${ints.map((i,idx)=>`<tr>
+        <td class="small">${new Date(i.at).toLocaleDateString('pt-BR')}</td>
+        <td>${S.esc(i.name)}</td>
+        <td class="small">${S.esc(i.email)}</td>
+        <td class="small">${S.esc(i.team||'—')}</td>
+        <td class="small">${S.esc(i.plan)}</td>
+        <td class="num">${i.athletes}</td>
+        <td class="num">${S.brl(i.total)}</td>
+        <td class="small" style="max-width:22ch">${S.esc(i.note||'—')}</td>
+        <td><button class="chip" data-del="${idx}" style="font-size:11px;padding:4px 10px">remover</button></td>
+      </tr>`).join('')}</tbody></table>`;
+    S.$$('#int-table [data-del]').forEach(b=>b.addEventListener('click', ()=>{
+      const arr = S.store.get('interests', []); arr.splice(Number(b.dataset.del),1);
+      S.store.set('interests', arr); intTable(); stats(); S.toast('Solicitação removida.');
+    }));
+  }
+  S.$('#int-csv').addEventListener('click', ()=>{
+    const ints = S.store.get('interests', []);
+    if (!ints.length) { S.toast('Nada para exportar.'); return; }
+    const head = ['data','nome','email','equipe','plano','atletas','total','observacao'];
+    const rows = ints.map(i=>[new Date(i.at).toISOString(), i.name, i.email, i.team||'', i.plan, i.athletes, i.total.toFixed(2), (i.note||'').replace(/[\n;]/g,' ')]);
+    dl('set-solicitacoes.csv', [head, ...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n'));
+  });
+  S.$('#int-clear').addEventListener('click', ()=>{
+    if (!confirm('Remover todas as solicitações deste navegador?')) return;
+    S.store.set('interests', []); intTable(); stats(); S.toast('Lista limpa.');
+  });
+
+  function ambTable(){
+    const a = S.store.get('ambassadors', []);
+    const m = a.filter(x=>x.slot==='Masculina').length;
+    const f = a.filter(x=>x.slot==='Feminina').length;
+    S.$('#amb-stats').innerHTML = `
+      <div class="statcard"><span>Total</span><b>${a.length}</b></div>
+      <div class="statcard"><span>Masculinas</span><b>${m}<small style="font-size:12px;opacity:.5"> /4</small></b></div>
+      <div class="statcard"><span>Femininas</span><b>${f}<small style="font-size:12px;opacity:.5"> /4</small></b></div>
+      <div class="statcard"><span>Vagas restantes</span><b>${Math.max(0,8-a.length)}</b></div>`;
+
+    if (!a.length) { S.$('#amb-table').innerHTML = '<p class="small" style="padding:16px">Nenhuma inscrição registrada.</p>'; return; }
+    S.$('#amb-table').innerHTML = `<table class="miniTbl">
+      <thead><tr><th>Data</th><th>Nome</th><th>E-mail</th><th>Modalidade</th><th>Perfil</th><th>Vaga</th><th>Motivo</th><th></th></tr></thead>
+      <tbody>${a.map((x,idx)=>`<tr>
+        <td class="small">${new Date(x.at).toLocaleDateString('pt-BR')}</td>
+        <td>${S.esc(x.name)}</td><td class="small">${S.esc(x.email)}</td>
+        <td class="small">${S.esc(x.sport)}</td><td class="small">${S.esc(x.role)}</td>
+        <td class="small">${S.esc(x.slot)}</td>
+        <td class="small" style="max-width:26ch">${S.esc(x.why)}</td>
+        <td><button class="chip" data-del="${idx}" style="font-size:11px;padding:4px 10px">remover</button></td>
+      </tr>`).join('')}</tbody></table>`;
+    S.$$('#amb-table [data-del]').forEach(b=>b.addEventListener('click', ()=>{
+      const arr = S.store.get('ambassadors', []); arr.splice(Number(b.dataset.del),1);
+      S.store.set('ambassadors', arr); ambTable(); S.toast('Inscrição removida.');
+    }));
+  }
+  S.$('#amb-csv').addEventListener('click', ()=>{
+    const a = S.store.get('ambassadors', []);
+    if (!a.length) { S.toast('Nada para exportar.'); return; }
+    const head = ['data','nome','email','modalidade','perfil','vaga','link','motivo'];
+    const rows = a.map(x=>[new Date(x.at).toISOString(), x.name, x.email, x.sport, x.role, x.slot, x.link||'', (x.why||'').replace(/[\n;]/g,' ')]);
+    dl('set-embaixadores.csv', [head, ...rows].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n'));
+  });
+  S.$('#amb-clear').addEventListener('click', ()=>{
+    if (!confirm('Remover todas as inscrições deste navegador?')) return;
+    S.store.set('ambassadors', []); ambTable(); S.toast('Lista limpa.');
+  });
+
+  function textsFill(){
+    const t = cfg().texts;
+    S.$('#t-hero').value = t.hero; S.$('#t-sub').value = t.sub;
+    S.$('#t-desc').value = t.desc; S.$('#t-img').value = t.img;
+  }
+  S.$('#t-save').addEventListener('click', ()=>{
+    const c = cfg();
+    c.texts = { hero:S.$('#t-hero').value, sub:S.$('#t-sub').value,
+                desc:S.$('#t-desc').value, img:S.$('#t-img').value };
+    saveCfg(c); S.toast('Textos salvos (local).');
+  });
+
+  function promoFill(){
+    const p = cfg().promo;
+    S.$('#p-name').value = p.name; S.$('#p-off').value = p.off;
+    S.$('#p-until').value = p.until; S.$('#p-active').checked = !!p.active;
+  }
+  S.$('#p-save').addEventListener('click', ()=>{
+    const c = cfg();
+    c.promo = { name:S.$('#p-name').value, off:Number(S.$('#p-off').value)||0,
+                until:S.$('#p-until').value, active:S.$('#p-active').checked };
+    saveCfg(c); S.toast(c.promo.active ? 'Promoção ativada (local).' : 'Promoção salva como inativa.');
+  });
+
+  S.$('#d-export').addEventListener('click', ()=>{
+    dl('set-prototipo-backup.json', JSON.stringify({
+      cfg: cfg(), interests: S.store.get('interests',[]), ambassadors: S.store.get('ambassadors',[])
+    }, null, 2), 'application/json');
+  });
+  S.$('#d-import').addEventListener('click', ()=>S.$('#d-file').click());
+  S.$('#d-file').addEventListener('change', e=>{
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        if (d.cfg) S.store.set('cfg', d.cfg);
+        if (d.interests) S.store.set('interests', d.interests);
+        if (d.ambassadors) S.store.set('ambassadors', d.ambassadors);
+        S.toast('Backup importado.'); render();
+      } catch(err) { S.toast('Arquivo inválido.'); }
+    };
+    r.readAsText(f);
+  });
+  S.$('#d-clear').addEventListener('click', ()=>{
+    if (!confirm('Limpar todos os dados do protótipo neste navegador?')) return;
+    ['cfg','interests','ambassadors'].forEach(k=>localStorage.removeItem('set.'+k));
+    S.toast('Dados limpos.'); render();
+  });
+
+  function dl(name, content, type){
+    const blob = new Blob([content], {type: type || 'text/csv;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  }
+
+  function boot(){ stats(); planEditor(); modEditor(); intTable(); ambTable(); textsFill(); promoFill(); }
+})();
+</script>
+</body>
+</html>
