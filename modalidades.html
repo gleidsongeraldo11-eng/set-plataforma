@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modalidades — SET</title>
+<meta name="description" content="Uma marca para todo esporte: taekwondo, judô, karatê, futebol, futsal e voleibol. Veja como a tecnologia esportiva do SET se aplica a cada modalidade.">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="icon" href="img/set-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/set.css">
+<style>
+  .sportcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .sportcard{position:relative;border-radius:var(--r-l);overflow:hidden;display:block;
+    border:1px solid var(--line-l);background:#fff;transition:transform .3s var(--ease),border-color .3s}
+  .sportcard:hover{transform:translateY(-3px);border-color:rgba(16,31,64,.4)}
+  .sportcard img{width:100%;aspect-ratio:16/10;object-fit:cover;filter:grayscale(.15) contrast(1.05)}
+  .sportcard .in{padding:20px}
+  .sportcard h3{margin-bottom:8px}
+  .sportdetail{padding-block:clamp(40px,6vw,76px);border-top:1px solid rgba(255,255,255,.1)}
+  .sportdetail:first-of-type{border-top:0;padding-top:clamp(20px,3vw,36px)}
+  .sdgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:center}
+  @media (max-width:900px){.sdgrid{grid-template-columns:1fr}}
+  .sdgrid img{border-radius:var(--r-l);width:100%;aspect-ratio:4/3;object-fit:cover}
+</style>
+</head>
+<body data-theme="dark">
+<div id="site-top"></div>
+
+<main id="main">
+
+<section class="band dark" style="padding-top:calc(72px + clamp(44px,6vw,80px))">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="eyebrow">Modalidades</p>
+      <h2>Uma marca para todo esporte.</h2>
+      <p class="lead">O SET nasceu no taekwondo, com o Team Pedro Ferreira. A estrutura — treino, carga, prontidão, vídeo e saúde — serve a qualquer modalidade que viva da mesma rotina.</p>
+    </div>
+    <div class="sportcards rv" id="sportcards"></div>
+    <p class="small mt16 rv">Taekwondo está em uso. As demais modalidades estão em expansão planejada: a estrutura existe, a configuração específica não.</p>
+  </div>
+</section>
+
+<section class="band dark-2">
+  <div class="wrap" id="details"></div>
+</section>
+
+<section class="band paper">
+  <div class="wrap tc">
+    <h2 style="max-width:24ch;margin-inline:auto">Sua modalidade não está aqui?</h2>
+    <p class="lead" style="margin:18px auto 0">A estrutura do SET é multiesportiva. Conta qual é a sua e o que você acompanha hoje.</p>
+    <div class="flex gap12 wrapf" style="justify-content:center;margin-top:30px">
+      <a class="btn btn--ink" href="planos.html#interest">Falar sobre minha modalidade <span class="arw">→</span></a>
+      <a class="btn btn--outline" href="ecossistema.html">Ver o ecossistema</a>
+    </div>
+  </div>
+</section>
+
+</main>
+<div id="site-foot"></div>
+<script src="js/set-core.js"></script>
+<script>
+(function(){
+  const S = window.SET;
+
+  S.$('#sportcards').innerHTML = S.SPORTS.map(s=>`
+    <a class="sportcard" href="#${s.id}">
+      <img src="${s.img}" alt="Atleta de ${s.n} em ação" loading="lazy">
+      <div class="in">
+        <div class="flex between center gap8" style="margin-bottom:8px">
+          <h3 style="margin:0">${s.n}</h3>
+          <span class="badge ${S.ST[s.st].c}">${s.st==='live'?'Em uso':'Expansão planejada'}</span>
+        </div>
+        <p class="small" style="font-size:13.5px">${s.d}</p>
+      </div>
+    </a>`).join('');
+
+  S.$('#details').innerHTML = S.SPORTS.map((s,i)=>`
+    <article class="sportdetail" id="${s.id}">
+      <div class="sdgrid">
+        <div class="rv">
+          <div class="flex gap12 center wrapf" style="margin-bottom:12px">
+            <span class="badge ${S.ST[s.st].c}">${s.st==='live'?'Em uso':'Expansão planejada'}</span>
+            <span class="small" style="opacity:.7">${String(i+1).padStart(2,'0')} / 06</span>
+          </div>
+          <h2 style="font-size:clamp(26px,3.4vw,42px)">${s.n}</h2>
+          <p class="lead mt16" style="font-size:15.5px">${s.d}</p>
+          <ul class="marks mt24">${s.uses.map(u=>`<li>${u}</li>`).join('')}</ul>
+          ${s.st==='live'
+            ? `<a class="btn btn--white btn--sm mt24" href="comissao.html">Ver o painel em uso <span class="arw">→</span></a>`
+            : `<p class="small mt24">Sem configuração disponível hoje. A expansão depende de validação com equipes da modalidade.</p>`}
+        </div>
+        <div class="rv" data-d="1"><img src="${s.img}" alt="Atleta de ${s.n}" loading="lazy"></div>
+      </div>
+    </article>`).join('');
+
+  const io = new IntersectionObserver(en=>en.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
+  S.$$('.rv:not(.in)').forEach(el=>io.observe(el));
+})();
+</script>
+</body>
+</html>
