@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel da comissão — SET</title>
+<meta name="description" content="Demonstração do painel da comissão técnica do SET com 12 atletas fictícios, funções profissionais, indicadores e comparação de desempenho.">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="icon" href="img/set-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/set.css">
+<style>
+  .panelgrid{display:grid;grid-template-columns:minmax(240px,.72fr) minmax(0,2fr);gap:clamp(16px,2vw,28px);align-items:start}
+  @media (max-width:980px){.panelgrid{grid-template-columns:1fr}}
+  .athview{display:grid;gap:clamp(14px,1.6vw,20px)}
+  .profile{display:grid;gap:18px;grid-template-columns:auto 1fr;align-items:center;
+    border:1px solid rgba(255,255,255,.12);border-radius:var(--r-m);padding:18px 20px;background:rgba(255,255,255,.03)}
+  .grade{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(56px,1fr))}
+  .grade div{border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:8px;text-align:center}
+  .grade span{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.55;font-weight:800}
+  .grade b{font-size:15px;font-variant-numeric:tabular-nums}
+  .timeline{display:grid;gap:2px}
+  .timeline div{display:grid;grid-template-columns:74px 1fr auto;gap:12px;padding:10px 0;
+    border-bottom:1px solid rgba(255,255,255,.07);font-size:13.5px}
+  .timeline div:last-child{border-bottom:0}
+  .timeline b{font-weight:800;font-variant-numeric:tabular-nums;opacity:.8;font-size:12.5px}
+  .alerts{display:grid;gap:8px}
+  .alertrow{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;
+    border-radius:10px;padding:11px 14px;font-size:13.5px;border:1px solid}
+  .alertrow.bad{background:rgba(255,122,107,.07);border-color:rgba(255,122,107,.28)}
+  .alertrow.warn{background:rgba(240,178,63,.07);border-color:rgba(240,178,63,.26)}
+  .alertrow.ok{background:rgba(61,214,140,.06);border-color:rgba(61,214,140,.22)}
+  .alertrow em{font-style:normal;font-weight:800;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+  .alertrow.bad em{color:#FF7A6B}.alertrow.warn em{color:#F0B23F}.alertrow.ok em{color:#5FE0A3}
+  .cmpgrid{display:grid;gap:10px}
+  .cmprow{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;
+    font-size:13.5px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+  .cmprow:last-child{border-bottom:0}
+  .cmprow .mid{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.5;font-weight:800}
+  .bar2{height:7px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;width:100%}
+  .bar2 i{display:block;height:100%;background:#8FA6CE}
+  .bar2 i.win{background:#5FE0A3}
+</style>
+</head>
+<body data-theme="dark">
+<div id="site-top"></div>
+
+<main id="main">
+
+<section class="band dark" style="padding-top:calc(72px + clamp(40px,5vw,72px))">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="eyebrow">Demonstração · comissão técnica</p>
+      <h2>O painel que cada profissional abre.</h2>
+      <p class="lead">12 atletas fictícios, cinco funções e a mesma base de dados. Troque a função e veja o que muda: cada pessoa enxerga apenas a área da própria atribuição.</p>
+      <p class="small">Dados fictícios. Nada é gravado no banco de dados oficial do SET.</p>
+    </div>
+
+    <div class="rv" data-d="1" style="margin-bottom:20px">
+      <div class="flex wrapf gap12 between center">
+        <div class="seg" id="roles" role="tablist" aria-label="Função profissional"></div>
+        <div class="flex wrapf gap8 center">
+          <label class="hint" for="grp" style="font-weight:700">Grupo</label>
+          <select id="grp" style="width:auto;min-width:150px">
+            <option value="">Todos</option>
+            <option>Competição</option>
+            <option>Base</option>
+          </select>
+          <button class="chip chip--light-badge" id="sort" style="border:1px solid rgba(255,255,255,.14);border-radius:999px;background:transparent;color:#C3CBD8;padding:8px 15px;font-size:13px;font-weight:700;cursor:pointer">Ordenar por prontidão</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panelgrid">
+      <div class="rv" data-d="2">
+        <div class="demo" style="padding:14px">
+          <div class="flex between center" style="margin-bottom:10px">
+            <span class="eyebrow" style="color:#8FA6CE">Atletas</span>
+            <span class="small" id="count">12</span>
+          </div>
+          <div class="roster" id="roster" role="listbox" aria-label="Atletas da equipe"></div>
+        </div>
+      </div>
+
+      <div class="rv" data-d="3">
+        <div class="demo" id="view" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band dark-2">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="eyebrow">Comparar</p>
+      <h2>Dois atletas lado a lado.</h2>
+      <p class="lead">Comparação dentro da mesma categoria ou da mesma faixa etária, sempre com o cuidado de não transformar diferença em julgamento.</p>
+    </div>
+    <div class="grid g2 rv">
+      <div class="demo">
+        <label class="hint" for="a1">Atleta A</label>
+        <select id="a1" class="mt8"></select>
+        <label class="hint" for="a2" style="margin-top:14px;display:block">Atleta B</label>
+        <select id="a2" class="mt8"></select>
+        <div class="cmpgrid mt24" id="cmp"></div>
+        <p class="note">Comparação apenas ilustrativa. O SET prioriza a evolução do próprio atleta em relação ao histórico dele.</p>
+      </div>
+      <div class="demo">
+        <span class="eyebrow" style="color:#8FA6CE">Calendário da equipe</span>
+        <div class="timeline mt16" id="cal"></div>
+        <div class="divider" style="margin:18px 0"></div>
+        <span class="eyebrow" style="color:#8FA6CE">Treinos registrados</span>
+        <div class="timeline mt16" id="sessions"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<div id="site-foot"></div>
+
+<script src="js/set-core.js"></script>
+<script>
+(function(){
+  const S = window.SET;
+  const A = S.ATHLETES.map((a,i)=>({
+    ...a, id:'a'+i, ini:a.n.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase(),
+    load7:[1.02,1.18,1.4,1.24,1.52,1.31,1.45].map(v=>Math.round(v*a.load*100)/100)
+  }));
+
+  const ROLES = [
+    { id:'tecnico', n:'Técnico principal', desc:'Administra a equipe inteira' },
+    { id:'preparador', n:'Preparador físico', desc:'Carga, testes e avaliações' },
+    { id:'fisio', n:'Fisioterapeuta', desc:'Dor, lesão e liberação' },
+    { id:'nutri', n:'Nutricionista', desc:'Peso e alimentação' },
+    { id:'analista', n:'Analista', desc:'Scout e adversários' }
+  ];
+
+  const state = { role:'tecnico', sel:'a0', grp:'', sortReady:false };
+
+  function zone(r){
+    if (r > 1.5) return { t:'Alta', c:'bad' };
+    if (r > 1.3) return { t:'Moderada', c:'warn' };
+    if (r < .8) return { t:'Baixa', c:'warn' };
+    return { t:'Adequada', c:'ok' };
+  }
+
+  function roleSeg(){
+    S.$('#roles').innerHTML = ROLES.map(r=>
+      `<button role="tab" data-r="${r.id}" aria-selected="${state.role===r.id}">${r.n}</button>`).join('');
+    S.$$('#roles button').forEach(b=>b.addEventListener('click',()=>{
+      state.role=b.dataset.r; roleSeg(); roster(); view();
+    }));
+  }
+
+  function list(){
+    let l = A.filter(a => !state.grp || a.grp===state.grp);
+    if (state.sortReady) l = [...l].sort((x,y)=> x.ready - y.ready);
+    return l;
+  }
+
+  function roster(){
+    const l = list();
+    S.$('#count').textContent = l.length + ' de ' + A.length;
+    S.$('#roster').innerHTML = l.map(a=>`
+      <button class="ath" role="option" aria-selected="${state.sel===a.id}" data-id="${a.id}">
+        <span class="av">${a.ini}</span>
+        <span><span class="nm">${a.n}</span><span class="mt">${a.c} · ${a.g}${a.pain?' · dor '+a.pain:''}</span></span>
+        <span class="r" style="color:${a.ready<70?'#FF7A6B':a.ready<80?'#F0B23F':'#5FE0A3'}">${a.ready}%</span>
+      </button>`).join('');
+    S.$$('#roster .ath').forEach(b=>b.addEventListener('click',()=>{state.sel=b.dataset.id;roster();view();}));
+  }
+
+  function view(){
+    const a = A.find(x=>x.id===state.sel) || A[0];
+    const z = zone(a.load);
+    const role = state.role;
+    const v = S.$('#view');
+
+    const head = `<div class="profile">
+      <span class="av" style="width:56px;height:56px;font-size:15px">${a.ini}</span>
+      <div>
+        <div class="flex between center gap12 wrapf">
+          <h3 style="margin:0">${a.n}</h3>
+          <span class="badge ${z.c==='bad'?'badge--dev':z.c==='warn'?'badge--dev':'badge--live'}">Carga ${z.t.toLowerCase()}</span>
+        </div>
+        <p class="small" style="margin-top:4px">${a.a} anos · ${a.c} · ${a.f} · ${a.grp}</p>
+      </div>
+    </div>`;
+
+    let body = '';
+
+    if (role === 'tecnico') {
+      body = `
+        <div class="kpis">
+          <div class="kpi"><span class="l">Prontidão</span><span class="v">${a.ready}<small>%</small></span><span class="s">check-in + CMJ</span></div>
+          <div class="kpi"><span class="l">Aguda:crônica</span><span class="v">${S.num(a.load,2)}</span><span class="s">${z.t}</span></div>
+          <div class="kpi"><span class="l">Sono</span><span class="v">${a.sleep}<small>/5</small></span><span class="s">noite anterior</span></div>
+          <div class="kpi"><span class="l">Dor</span><span class="v">${a.pain}<small>/5</small></span><span class="s">${a.pain?'relatada hoje':'sem queixa'}</span></div>
+        </div>
+        <div class="mt24">
+          <label class="hint" style="display:block;margin-bottom:8px">Carga semanal registrada</label>
+          <div class="chart" id="c1"></div>
+        </div>
+        <div class="mt24 alerts" id="alerts"></div>`;
+    }
+
+    if (role === 'preparador') {
+      body = `
+        <div class="kpis">
+          <div class="kpi"><span class="l">CMJ atual</span><span class="v">${S.num(a.jump,1)}<small>cm</small></span><span class="s">${a.jump>33?'acima da média do atleta':'abaixo do normal dele'}</span></div>
+          <div class="kpi"><span class="l">Aguda:crônica</span><span class="v">${S.num(a.load,2)}</span><span class="s">${z.t}</span></div>
+          <div class="kpi"><span class="l">Strain</span><span class="v">${S.num(a.load*320,0)}<small>UA</small></span><span class="s">semana atual</span></div>
+          <div class="kpi"><span class="l">Sessões</span><span class="v">7</span><span class="s">últimos 7 dias</span></div>
+        </div>
+        <div class="mt24">
+          <label class="hint" style="display:block;margin-bottom:8px">Salto (CMJ) nas últimas avaliações</label>
+          <div class="chart" id="c2"></div>
+        </div>
+        <div class="mt24">
+          <label class="hint" style="display:block;margin-bottom:8px">Avaliação física · bateria da equipe</label>
+          <div class="grade">
+            <div><span>Peso</span><b>${(a.jump*1.7).toFixed(1)}</b></div>
+            <div><span>% Gordura</span><b>${(12+a.pain*1.4).toFixed(1)}</b></div>
+            <div><span>CMJ</span><b>${S.num(a.jump,1)}</b></div>
+            <div><span>FSKTM</span><b>${(a.ready/10).toFixed(1)}</b></div>
+            <div><span>Dobras</span><b>${(6+a.pain).toFixed(0)}</b></div>
+          </div>
+        </div>`;
+    }
+
+    if (role === 'fisio') {
+      const pains = ['Tornozelo','Joelho','Lombar','Ombro'];
+      body = `
+        <div class="kpis">
+          <div class="kpi"><span class="l">Dor relatada</span><span class="v">${a.pain}<small>/5</small></span><span class="s">${a.pain?'em acompanhamento':'sem queixa'}</span></div>
+          <div class="kpi"><span class="l">Status</span><span class="v" style="font-size:17px">${a.pain>2?'Em tratamento':'Liberado'}</span><span class="s">para treino</span></div>
+          <div class="kpi"><span class="l">Último registro</span><span class="v" style="font-size:17px">2 dias</span><span class="s">atrás</span></div>
+        </div>
+        <div class="mt24">
+          <label class="hint" style="display:block;margin-bottom:10px">Regiões com registro</label>
+          <div class="chips">${pains.map((p,i)=> a.pain && i < Math.min(a.pain,4)
+            ? `<span class="chip" aria-pressed="true" style="cursor:default">${p}</span>`
+            : `<span class="chip" style="opacity:.4;cursor:default">${p}</span>`).join('')}</div>
+        </div>
+        <div class="mt24">
+          <label class="hint" style="display:block;margin-bottom:8px">Plano de reabilitação</label>
+          <div class="timeline">
+            <div><b>Seg</b><span>Mobilidade de tornozelo · 20 min</span><span class="badge badge--live">feito</span></div>
+            <div><b>Qua</b><span>Fortalecimento excêntrico de posterior</span><span class="badge badge--dev">previsto</span></div>
+            <div><b>Sex</b><span>Reavaliação e teste de salto</span><span class="badge badge--tbd">a confirmar</span></div>
+          </div>
+        </div>
+        <p class="note">Temas de saúde têm acesso restrito: o fisioterapeuta vê dor e reabilitação, não o planejamento de carga da equipe inteira.</p>`;
+    }
+
+    if (role === 'nutri') {
+      const peso = 55 + a.pain * 1.6;
+      body = `
+        <div class="kpis">
+          <div class="kpi"><span class="l">Peso atual</span><span class="v">${S.num(peso,1)}<small>kg</small></span><span class="s">categoria ${a.c}</span></div>
+          <div class="kpi"><span class="l">Limite</span><span class="v">${a.c.replace('-','').replace(' kg','')}<small>kg</small></span><span class="s">da categoria</span></div>
+          <div class="kpi"><span class="l">Última pesagem</span><span class="v" style="font-size:17px">3 dias</span><span class="s">registrada</span></div>
+        </div>
+        <div class="mt24">
+          <label class="hint" style="display:block;margin-bottom:8px">Pesagens (7 dias)</label>
+          <div class="chart" id="c3"></div>
+        </div>
+        <div class="mt24">
+          <label class="hint" style="display:block;margin-bottom:8px">Anotações nutricionais</label>
+          <div class="timeline">
+            <div><b>Hoje</b><span>Hidratação abaixo do previsto em treino longo</span><span class="badge badge--dev">atenção</span></div>
+            <div><b>2 dias</b><span>Plano alimentar ajustado para semana de competição</span><span class="badge badge--live">ok</span></div>
+          </div>
+        </div>`;
+    }
+
+    if (role === 'analista') {
+      body = `
+        <div class="kpis">
+          <div class="kpi"><span class="l">Lutas scoutadas</span><span class="v">14</span><span class="s">da equipe</span></div>
+          <div class="kpi"><span class="l">Deste atleta</span><span class="v">3</span><span class="s">com análise completa</span></div>
+          <div class="kpi"><span class="l">Adversários</span><span class="v">9</span><span class="s">com perfil</span></div>
+        </div>
+        <div class="mt24">
+          <label class="hint" style="display:block;margin-bottom:8px">Últimas lutas analisadas</label>
+          <div class="timeline">
+            <div><b>R1</b><span>vs. M. Costa · vitória por pontos</span><span class="badge badge--live">analisada</span></div>
+            <div><b>SF</b><span>vs. R. Alves · derrota por RDI</span><span class="badge badge--live">analisada</span></div>
+            <div><b>F</b><span>vs. J. Prado · vitória 2 rounds</span><span class="badge badge--dev">em análise</span></div>
+          </div>
+        </div>
+        <div class="mt24">
+          <label class="hint" style="display:block;margin-bottom:8px">Ações mais pontuadas</label>
+          <div class="chart" id="c4"></div>
+        </div>`;
+    }
+
+    v.innerHTML = head + body;
+
+    // gráficos
+    if (role==='tecnico' || role==='preparador') {
+      const el = document.getElementById('c1') || document.getElementById('c2');
+      if (el) {
+        const vals = role==='tecnico' ? a.load7.map(v=>Math.round(v*100)) : [a.jump-2.4, a.jump-1.1, a.jump-1.8, a.jump-0.6, a.jump, a.jump-1.4, a.jump];
+        const labels = ['S1','S2','S3','S4','S5','S6','S7'];
+        const max = Math.max(...vals)*1.1;
+        el.innerHTML = vals.map((v,i)=>`<div class="b ${i===vals.length-1?'hot':''}"><b>${role==='tecnico'?v:S.num(v,1)}</b><i style="height:${Math.round(v/max*360/3.6)}%"></i><span>${labels[i]}</span></div>`).join('');
+      }
+    }
+    if (role==='nutri') {
+      const vals = [a.pain?56.2:54.0, 55.8, 55.4, 55.9, 55.1, 55.3, 55.0].map(v=>Math.round(v*10)/10);
+      const labels = ['S','T','Q','Q','S','S','D'];
+      const max = Math.max(...vals)*1.02, min = Math.min(...vals)*.98;
+      document.getElementById('c3').innerHTML = vals.map((v,i)=>`<div class="b"><b>${S.num(v,1)}</b><i style="height:${Math.round((v-min)/(max-min)*70+30)}%"></i><span>${labels[i]}</span></div>`).join('');
+    }
+    if (role==='analista') {
+      const vals = [42,28,17,9,4], labels = ['Circular','Banda','Frontal','Giro','Outros'];
+      const max = Math.max(...vals);
+      document.getElementById('c4').innerHTML = vals.map((v,i)=>`<div class="b ${i===0?'hot':''}"><b>${v}</b><i style="height:${Math.round(v/max*100)}%"></i><span>${labels[i]}</span></div>`).join('');
+    }
+
+    if (role==='tecnico') {
+      const al = [];
+      if (a.load > 1.3) al.push(['bad','Carga','Aguda:crônica '+S.num(a.load,2)+'. Reduzir volume nos próximos dias.']);
+      if (a.ready < 75) al.push(['warn','Prontidão','Questionário de hoje em '+a.ready+'%. Verificar sono e dor antes da sessão.']);
+      if (a.pain >= 2) al.push(['warn','Dor','Queixa de dor '+a.pain+'/5 relatada hoje. Alinhar com a fisioterapia.']);
+      if (!al.length) al.push(['ok','Tudo em ordem','Nenhum alerta para este atleta hoje.']);
+      document.getElementById('alerts').innerHTML = al.map(([c,k,t])=>
+        `<div class="alertrow ${c}"><em>${k}</em><span>${t}</span></div>`).join('');
+    }
+  }
+
+  // calendário e sessões
+  function side(){
+    S.$('#cal').innerHTML = [
+      ['12/01','Avaliação física · equipe','badge--live'],
+      ['18/01','Treino técnico · 18h','badge--live'],
+      ['25/01','Copa Estadual · Natal','badge--tbd'],
+      ['08/02','Simulado interno de luta','badge--dev']
+    ].map(([d,t,b])=>`<div><b>${d}</b><span>${t}</span><span class="badge ${b}">${b.includes('live')?'confirmado':b.includes('dev')?'previsto':'a confirmar'}</span></div>`).join('');
+
+    S.$('#sessions').innerHTML = [
+      ['Aline','Técnico · 90 min','badge--live'],
+      ['Bruno','Físico · 60 min','badge--live'],
+      ['Diego','Luta · 75 min','badge--live'],
+      ['Elisa','Técnico · 80 min','badge--live']
+    ].map(([n,t,b])=>`<div><b>${n}</b><span>${t}</span><span class="badge ${b}">registrado</span></div>`).join('');
+  }
+
+  // comparador
+  function cmpSetup(){
+    const opts = A.map(a=>`<option value="${a.id}">${a.n} · ${a.c}</option>`).join('');
+    S.$('#a1').innerHTML = opts; S.$('#a2').innerHTML = opts;
+    S.$('#a1').value = 'a0'; S.$('#a2').value = 'a3';
+    S.$('#a1').addEventListener('change', cmp); S.$('#a2').addEventListener('change', cmp);
+    cmp();
+  }
+  function cmp(){
+    const x = A.find(a=>a.id===S.$('#a1').value), y = A.find(a=>a.id===S.$('#a2').value);
+    const rows = [
+      ['Prontidão', x.ready, y.ready, '%'],
+      ['Carga (aguda:crônica)', x.load, y.load, ''],
+      ['Salto CMJ', x.jump, y.jump, 'cm'],
+      ['Sono', x.sleep, y.sleep, '/5']
+    ];
+    S.$('#cmp').innerHTML = rows.map(([l,a,b,u])=>{
+      const max = Math.max(a,b);
+      const win = b > a;
+      return `<div class="cmprow">
+        <div>
+          <div style="font-weight:700;margin-bottom:5px">${a}${u}</div>
+          <div class="bar2"><i class="${a>=b?'win':''}" style="width:${Math.round(a/max*100)}%"></i></div>
+        </div>
+        <span class="mid">${l}</span>
+        <div style="text-align:right">
+          <div style="font-weight:700;margin-bottom:5px">${b}${u}</div>
+          <div class="bar2"><i class="${b>=a?'win':''}" style="width:${Math.round(b/max*100)}%"></i></div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // filtros
+  S.$('#grp').addEventListener('change', e=>{ state.grp = e.target.value; roster(); if(!list().some(a=>a.id===state.sel)){ state.sel = list()[0]?.id || 'a0'; roster(); view(); } });
+  S.$('#sort').addEventListener('click', e=>{
+    state.sortReady = !state.sortReady;
+    e.target.textContent = state.sortReady ? 'Prontidão: menor primeiro' : 'Ordenar por prontidão';
+    roster();
+  });
+
+  roleSeg(); roster(); view(); side(); cmpSetup();
+
+  const io = new IntersectionObserver(en=>en.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});
+  S.$$('.rv:not(.in)').forEach(el=>io.observe(el));
+})();
+</script>
+</body>
+</html>
