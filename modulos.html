@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiências dos módulos — SET</title>
+<meta name="description" content="Demonstrações navegáveis dos módulos SET: Motion, Scout, Jump, Reaction, TV, Play, Connect, AI e Student. Todas com dados fictícios.">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="icon" href="img/set-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/set.css">
+<style>
+  .modnav{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;margin-bottom:clamp(24px,3vw,40px);
+    scrollbar-width:thin}
+  .modnav a{flex:none;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.16);
+    font-size:13.5px;font-weight:700;color:#C3CBD8;transition:all .2s}
+  .modnav a:hover{background:#fff;color:#0A0A0A;border-color:#fff}
+  .modblock{padding-block:clamp(36px,5vw,64px);border-top:1px solid rgba(255,255,255,.09)}
+  .modblock:first-of-type{border-top:0;padding-top:0}
+  .modhead{display:grid;gap:12px;max-width:68ch;margin-bottom:26px}
+  .modhead h2{font-size:clamp(26px,3.2vw,42px)}
+  .split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(16px,2.4vw,32px);align-items:start}
+  @media (max-width:980px){.split{grid-template-columns:1fr}}
+  .canvasbox{position:relative;border-radius:var(--r-m);overflow:hidden;background:#070A10;
+    border:1px solid rgba(255,255,255,.12);aspect-ratio:16/10}
+  .canvasbox canvas,.canvasbox svg,.canvasbox img{width:100%;height:100%;display:block;object-fit:cover}
+  .film{position:absolute;inset:auto 0 0;padding:10px 14px;display:flex;justify-content:space-between;
+    font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;
+    background:linear-gradient(0deg,rgba(0,0,0,.75),transparent);color:#C3CBD8}
+  .skeleton{position:absolute;inset:0}
+  .skeleton path{stroke:#5FE0A3;stroke-width:1.6;fill:none;opacity:.85}
+  .skeleton circle{fill:#5FE0A3}
+  .angle{font-size:11px;fill:#8FA6CE;font-family:Manrope,serif}
+  .zone{stroke:#FF7A6B;stroke-width:2;fill:none;opacity:.9}
+  .scorepad{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+  .scorepad button{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);
+    color:#E7EBF2;border-radius:10px;padding:11px 12px;font-size:13px;font-weight:700;cursor:pointer;
+    display:grid;gap:2px;text-align:left;transition:all .18s}
+  .scorepad button b{font-size:11px;letter-spacing:.07em;text-transform:uppercase;opacity:.55;font-weight:800}
+  .scorepad button:hover{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.09)}
+  .scorepad button.pA{border-color:rgba(95,224,163,.5)}
+  .scorepad button.pB{border-color:rgba(255,122,107,.5)}
+  .statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+  .statgrid div{border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:9px 10px;text-align:center}
+  .statgrid span{display:block;font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;opacity:.55;font-weight:800}
+  .statgrid b{font-size:17px;font-variant-numeric:tabular-nums}
+  .reactionzone{aspect-ratio:16/9;border-radius:14px;display:grid;place-items:center;cursor:pointer;
+    background:#101826;border:1px solid rgba(255,255,255,.14);transition:background .08s;user-select:none}
+  .reactionzone.go{background:#5FE0A3}
+  .reactionzone.wait{background:#B57610}
+  .reactionzone span{font-weight:800;font-size:clamp(14px,1.8vw,18px);letter-spacing:-.01em;text-align:center;padding:16px}
+  .reactionzone.go span{color:#07120C}
+  .reactionzone.wait span{color:#1B1203}
+  .vidgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+  .vid{border:1px solid rgba(255,255,255,.12);border-radius:10px;overflow:hidden;background:rgba(255,255,255,.03);cursor:pointer}
+  .vid img,.vid .thumb{aspect-ratio:16/9;object-fit:cover;width:100%;display:grid;place-items:center;
+    background:linear-gradient(135deg,#16233C,#0A0F18);font-size:22px}
+  .vid div{padding:10px 12px}
+  .vid h4{font-size:13.5px;margin-bottom:3px}
+  .vid p{font-size:11.5px;color:#9AA4B4}
+  .playlist{display:grid;gap:6px}
+  .playrow{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;font-size:13.5px;
+    padding:9px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+  .playrow:hover{background:rgba(255,255,255,.05)}
+  .playrow[aria-current="true"]{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18)}
+  .playrow b{opacity:.5;font-variant-numeric:tabular-nums;font-size:12px}
+  .msg{max-width:88%;padding:11px 14px;border-radius:14px;font-size:13.5px;line-height:1.45;margin-bottom:8px}
+  .msg.them{background:rgba(255,255,255,.09);border-bottom-left-radius:4px}
+  .msg.me{background:#1B4B36;margin-left:auto;border-bottom-right-radius:4px}
+  .msg .who{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin-bottom:3px}
+  .chatbox{display:flex;flex-direction:column;min-height:280px}
+  .chatlog{flex:1;overflow-y:auto;max-height:300px;padding-right:4px}
+  .chipsrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .chipsrow button{border:1px solid rgba(255,255,255,.18);background:transparent;color:#C3CBD8;
+    border-radius:999px;padding:7px 13px;font-size:12.5px;cursor:pointer}
+  .chipsrow button:hover{background:#fff;color:#0A0A0A}
+  .aimsg{border-left:2px solid #5FE0A3;padding:12px 0 12px 14px;font-size:14px;color:#D5DCE8;
+    background:rgba(95,224,163,.04);border-radius:0 8px 8px 0;margin-bottom:10px}
+  .aimsg small{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;
+    color:#5FE0A3;font-weight:800;margin-bottom:6px}
+  .libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+  .libgrid a,.libgrid div{border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:14px;
+    background:rgba(255,255,255,.03);font-size:13px;transition:all .2s}
+  .libgrid a:hover{border-color:rgba(255,255,255,.36);background:rgba(255,255,255,.07)}
+  .libgrid b{display:block;font-size:13.5px;margin-bottom:4px}
+  .libgrid span{font-size:11.5px;color:#9AA4B4}
+</style>
+</head>
+<body data-theme="dark">
+<div id="site-top"></div>
+
+<main id="main">
+
+<section class="band dark" style="padding-top:calc(72px + clamp(36px,5vw,64px));padding-bottom:clamp(28px,4vw,44px)">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="eyebrow">Experiências</p>
+      <h2>Cada módulo por dentro.</h2>
+      <p class="lead">Nove demonstrações navegáveis. Tudo com dados fictícios e sem conexão com o banco de dados oficial.</p>
+    </div>
+    <nav class="modnav rv" aria-label="Ir para um módulo">
+      <a href="#motion">Motion</a><a href="#scout">Scout</a><a href="#jump">Jump</a>
+      <a href="#reaction">Reaction</a><a href="#tv">TV</a><a href="#play">Play</a>
+      <a href="#connect">Connect</a><a href="#ai">AI</a><a href="#student">Student</a>
+    </nav>
+  </div>
+</section>
+
+<div class="band dark" style="padding-top:0">
+  <div class="wrap">
+
+    <!-- MOTION -->
+    <section class="modblock" id="motion">
+      <div class="modhead rv">
+        <div class="flex gap12 center wrapf">
+          <span class="badge badge--live">Disponível · experimental</span>
+          <span class="small" style="opacity:.7">Tecnologia</span>
+        </div>
+        <h2>SET Motion</h2>
+        <p class="lead" style="font-size:16px">Marcações corporais, ângulos articulares e gráfico do movimento. Na versão experimental, o vídeo e o resultado ficam no dispositivo de quem analisa.</p>
+      </div>
+      <div class="split">
+        <div class="rv">
+          <div class="canvasbox">
+            <svg viewBox="0 0 640 400" role="img" aria-label="Ilustração de análise de movimento com marcações corporais e ângulo do joelho">
+              <rect width="640" height="400" fill="#070A10"/>
+              <g opacity=".22" stroke="#3B5C96" stroke-width=".7">
+                <path d="M0 100h640M0 200h640M0 300h640M160 0v400M320 0v400M480 0v400"/>
+              </g>
+              <!-- corpo -->
+              <g stroke="#D5DCE8" stroke-width="7" stroke-linecap="round" fill="none" opacity=".95">
+                <path d="M320 96 V176"/>
+                <path d="M320 176 L286 268 L300 350"/>
+                <path d="M320 176 L360 246 L392 300"/>
+                <path d="M320 116 L268 150"/>
+                <path d="M320 116 L378 132"/>
+              </g>
+              <!-- juntas -->
+              <g fill="#5FE0A3">
+                <circle cx="320" cy="96" r="5"/><circle cx="268" cy="150" r="5"/><circle cx="378" cy="132" r="5"/>
+                <circle cx="320" cy="176" r="5"/><circle cx="286" cy="268" r="5"/><circle cx="300" cy="350" r="5"/>
+                <circle cx="360" cy="246" r="5"/><circle cx="392" cy="300" r="5"/>
+              </g>
+              <!-- ângulo -->
+              <path class="zone" d="M286 268 A 46 46 0 0 1 312 232"/>
+              <text class="angle" x="238" y="240">148°</text>
+              <!-- anotações -->
+              <g stroke="#8FA6CE" stroke-width="1" stroke-dasharray="3 3" opacity=".7">
+                <path d="M286 268 L206 250"/><path d="M360 246 L448 232"/>
+              </g>
+              <text class="angle" x="150" y="248">joelho D</text>
+              <text class="angle" x="452" y="230">quadril E</text>
+              <text class="angle" x="24" y="34" font-size="11" letter-spacing="2">QUADRO 0187 · 0,03 s</text>
+              <text class="angle" x="24" y="52" font-size="11" opacity=".6">chute circular · perna direita</text>
+            </svg>
+            <div class="film"><span>análise local</span><span>nenhum vídeo enviado</span></div>
+          </div>
+          <div class="flex gap8 wrapf mt16">
+            <button class="chip" aria-pressed="true" data-frame="187">Quadro 187</button>
+            <button class="chip" aria-pressed="false" data-frame="192">Quadro 192</button>
+            <button class="chip" aria-pressed="false" data-frame="198">Quadro 198</button>
+          </div>
+        </div>
+        <div class="rv" data-d="1">
+          <div class="demo">
+            <span class="eyebrow" style="color:#8FA6CE">Ângulo do joelho no chute</span>
+            <div class="chart" id="m-chart"></div>
+            <div class="divider" style="margin:20px 0"></div>
+            <div class="kpis" style="grid-template-columns:1fr 1fr">
+              <div class="kpi"><span class="l">Amplitude</span><span class="v">142<small>°</small></span></div>
+              <div class="kpi"><span class="l">Pico</span><span class="v">9,4<small>m/s</small></span></div>
+            </div>
+            <p class="note">Ângulos projetados em 2D, não medidas anatômicas 3D. Oclusão e enquadramento alteram a leitura. Recurso experimental: não substitui avaliação profissional.</p>
+            <a class="btn btn--ghost btn--sm btn--block mt16" href="https://kihap-tpf.vercel.app/site/motion/" target="_blank" rel="noopener">Abrir o SET Motion no app <span class="arw">→</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCOUT -->
+    <section class="modblock" id="scout">
+      <div class="modhead rv">
+        <div class="flex gap12 center wrapf">
+          <span class="badge badge--live">Disponível</span><span class="small" style="opacity:.7">Análise</span>
+        </div>
+        <h2>SET Scout</h2>
+        <p class="lead" style="font-size:16px">Registre as ações da luta com um toque. No fim, o SET monta as estatísticas do combate e alimenta o perfil do atleta e do adversário.</p>
+      </div>
+      <div class="split">
+        <div class="rv">
+          <div class="demo">
+            <div class="demo__head">
+              <div>
+                <span class="eyebrow" style="color:#8FA6CE">Luta fictícia · round <span id="sc-round">1</span></span>
+                <h3 style="margin-top:6px">Aline Souza <span style="opacity:.4">vs</span> M. Costa</h3>
+              </div>
+              <button class="btn btn--ghost btn--sm" id="sc-reset">Zerar</button>
+            </div>
+            <p class="hint" style="margin-bottom:12px">Clique na ação e escolha quem pontuou.</p>
+            <div class="scorepad" id="sc-pad">
+              <button data-a="Circular"><b>Ação</b>Chute circular</button>
+              <button data-a="Banda"><b>Ação</b>Chute de banda</button>
+              <button data-a="Frontal"><b>Ação</b>Chute frontal</button>
+              <button data-a="Giro"><b>Ação</b>Chute giratório</button>
+              <button data-a="Soco"><b>Ação</b>Soco</button>
+              <button data-a="Punicao"><b>Ação</b>Punição (Gam-jeom)</button>
+            </div>
+            <div class="mt24 flex wrapf gap12 center">
+              <button class="btn btn--white btn--sm" id="sc-next">Encerrar round</button>
+              <span class="small" id="sc-hint">Nenhuma ação registrada.</span>
+            </div>
+          </div>
+          <div class="demo mt16">
+            <span class="eyebrow" style="color:#8FA6CE">Placar do scout</span>
+            <div class="statgrid mt16" id="sc-stats"></div>
+          </div>
+        </div>
+        <div class="rv" data-d="1">
+          <div class="demo">
+            <span class="eyebrow" style="color:#8FA6CE">Ações por tipo</span>
+            <div class="chart" id="sc-chart"></div>
+            <div class="divider" style="margin:20px 0"></div>
+            <span class="eyebrow" style="color:#8FA6CE">Leitura do round</span>
+            <ul class="marks mt16" id="sc-read">
+              <li>Registre algumas ações para ver a leitura.</li>
+            </ul>
+            <p class="note">Estatística gerada a partir dos seus cliques nesta demonstração. Serve para mostrar o fluxo do scout, não como análise real de luta.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- JUMP -->
+    <section class="modblock" id="jump">
+      <div class="modhead rv">
+        <div class="flex gap12 center wrapf">
+          <span class="badge badge--live">Disponível</span><span class="small" style="opacity:.7">Tecnologia</span>
+        </div>
+        <h2>SET Jump</h2>
+        <p class="lead" style="font-size:16px">O salto com contramovimento comparado ao normal do próprio atleta. Um número simples, lido em segundos, sem virar diagnóstico.</p>
+      </div>
+      <div class="split">
+        <div class="rv">
+          <div class="demo">
+            <div class="demo__head">
+              <div>
+                <span class="eyebrow" style="color:#8FA6CE">Histórico fictício · Aline Souza</span>
+                <h3 style="margin-top:6px">Série de CMJ</h3>
+              </div>
+              <span class="badge badge--plan">3 avaliações</span>
+            </div>
+            <div class="chart" id="j-chart"></div>
+            <div class="statgrid mt24">
+              <div><span>Hoje</span><b id="j-today">33,8</b></div>
+              <div><span>Normal</span><b>35,2</b></div>
+              <div><span>Diferença</span><b style="color:#F0B23F" id="j-diff">−1,4</b></div>
+              <div><span>Melhor</span><b>36,6</b></div>
+            </div>
+            <div class="mt24">
+              <label class="hint" style="display:block;margin-bottom:8px">Registrar novo salto (simulação)</label>
+              <div class="flex gap8 wrapf center">
+                <input type="number" id="j-input" value="34.5" step="0.1" min="15" max="60" style="max-width:130px" aria-label="Valor do salto em centímetros">
+                <button class="btn btn--white btn--sm" id="j-add">Adicionar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="rv" data-d="1">
+          <div class="demo">
+            <span class="eyebrow" style="color:#8FA6CE">Como interpretar</span>
+            <ul class="marks mt16">
+              <li>A comparação é com o histórico do mesmo atleta, não com a média do time</li>
+              <li>Queda de 10% ou mais em relação ao normal pede conversa com a comissão</li>
+              <li>Um salto isolado não decide nada: a série conta mais que o dia</li>
+            </ul>
+            <div class="divider" style="margin:20px 0"></div>
+            <span class="eyebrow" style="color:#8FA6CE">SET Jump Pro 2</span>
+            <p class="small mt8">Plataforma de contato em desenvolvimento, prevista para os planos Geral Básico e Avançado após validação do equipamento.</p>
+            <span class="badge badge--plan mt16">Planejado</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REACTION -->
+    <section class="modblock" id="reaction">
+      <div class="modhead rv">
+        <div class="flex gap12 center wrapf">
+          <span class="badge badge--dev">Em desenvolvimento</span><span class="small" style="opacity:.7">Experimental</span>
+        </div>
+        <h2>SET Reaction</h2>
+        <p class="lead" style="font-size:16px">Um experimento de tempo de reação: espere o estímulo e toque o mais rápido que conseguir.</p>
+      </div>
+      <div class="split">
+        <div class="rv">
+          <div class="demo">
+            <div class="reactionzone" id="rz" role="button" tabindex="0" aria-label="Área do teste de reação: aguarde o estímulo verde e toque">
+              <span id="rz-text">Toque para começar</span>
+            </div>
+            <div class="statgrid mt24">
+              <div><span>Tentativas</span><b id="r-n">0</b></div>
+              <div><span>Última</span><b id="r-last">—</b></div>
+              <div><span>Média</span><b id="r-avg">—</b></div>
+              <div><span>Melhor</span><b id="r-best">—</b></div>
+            </div>
+            <button class="btn btn--ghost btn--sm mt16" id="r-reset">Reiniciar série</button>
+            <p class="note"><b>Importante:</b> este teste mede o tempo de resposta ao estímulo visual na tela do seu aparelho. Não constitui avaliação esportiva validada, não compara com atletas e não deve ser usado para decisão de treino.</p>
+          </div>
+        </div>
+        <div class="rv" data-d="1">
+          <div class="demo">
+            <span class="eyebrow" style="color:#8FA6CE">Por que existe</span>
+            <p class="small mt8">Tempo de resposta é uma capacidade treinável e sensível a sono e fadiga. O SET Reaction é um experimento para explorar essa medida de forma simples — ainda sem protocolo validado.</p>
+            <div class="divider" style="margin:20px 0"></div>
+            <span class="eyebrow" style="color:#8FA6CE">Próximos passos previstos</span>
+            <ul class="marks mt16">
+              <li>Protocolo padronizado de tentativas</li>
+              <li>Registro vinculado ao atleta</li>
+              <li>Estudo de reprodutibilidade antes de qualquer uso em decisão</li>
+            </ul>
+            <span class="badge badge--tbd mt16">Sem previsão de lançamento</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TV -->
+    <section class="modblock" id="tv">
+      <div class="modhead rv">
+        <div class="flex gap12 center wrapf">
+          <span class="badge badge--dev">Em desenvolvimento</span><span class="small" style="opacity:.7">Conteúdo</span>
+        </div>
+        <h2>SET TV</h2>
+        <p class="lead" style="font-size:16px">O acervo de lutas e competições da equipe, organizado por atleta e evento, com permissão de envio por função.</p>
+      </div>
+      <div class="rv">
+        <div class="demo">
+          <div class="demo__head">
+            <span class="eyebrow" style="color:#8FA6CE">Biblioteca demonstrativa</span>
+            <span class="badge badge--tbd">vídeos fictícios</span>
+          </div>
+          <div class="vidgrid" id="tv-grid"></div>
+          <p class="note">Nenhum vídeo real é exibido aqui. A biblioteca mostra a organização por atleta, evento e permissão de acesso.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLAY -->
+    <section class="modblock" id="play">
+      <div class="modhead rv">
+        <div class="flex gap12 center wrapf">
+          <span class="badge badge--dev">Em desenvolvimento</span><span class="small" style="opacity:.7">Conteúdo</span>
+        </div>
+        <h2>SET Play</h2>
+        <p class="lead" style="font-size:16px">Trilhas, capítulos e clipes com liberação por regra. O atleta estuda, anota e pergunta direto para o técnico.</p>
+      </div>
+      <div class="split">
+        <div class="rv">
+          <div class="demo">
+            <span class="eyebrow" style="color:#8FA6CE">Trilha · Fundamentos do chute circular</span>
+            <div class="playlist mt16" id="pl-list"></div>
+            <div class="divider" style="margin:18px 0"></div>
+            <div class="flex between center wrapf gap12">
+              <span class="small" id="pl-progress">0 de 5 aulas concluídas</span>
+              <button class="btn btn--white btn--sm" id="pl-done">Marcar aula como estudada</button>
+            </div>
+            <p class="note">A liberação do próximo capítulo pode ser imediata, manual ou após a aula ser estudada. A regra é definida pelo técnico.</p>
+          </div>
+        </div>
+        <div class="rv" data-d="1">
+          <div class="demo">
+            <span class="eyebrow" style="color:#8FA6CE">Aula atual</span>
+            <h3 class="mt8" id="pl-title">01 · Base e guarda</h3>
+            <p class="small mt8" id="pl-desc">Postura, distância e leitura do oponente antes do chute.</p>
+            <div class="divider" style="margin:18px 0"></div>
+            <span class="eyebrow" style="color:#8FA6CE">Meu caderno</span>
+            <textarea id="pl-note" placeholder="Anote o que você entendeu desta aula..." style="margin-top:10px;min-height:88px"></textarea>
+            <button class="btn btn--ghost btn--sm mt8" id="pl-save">Salvar anotação</button>
+            <p class="small mt16" id="pl-saved"></p>
+            <div class="divider" style="margin:18px 0"></div>
+            <span class="eyebrow" style="color:#8FA6CE">Dúvida para o técnico</span>
+            <div class="flex gap8 mt8">
+              <input type="text" id="pl-q" placeholder="Escreva sua dúvida" aria-label="Dúvida">
+              <button class="btn btn--white btn--sm" id="pl-send">Enviar</button>
+            </div>
+            <p class="small mt8" id="pl-qsent"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONNECT -->
+    <section class="modblock" id="connect">
+      <div class="modhead rv">
+        <div class="flex gap12 center wrapf">
+          <span class="badge badge--live">Disponível</span><span class="small" style="opacity:.7">Comunicação</span>
+        </div>
+        <h2>SET Connect</h2>
+        <p class="lead" style="font-size:16px">Lembretes e mensagens com consentimento registrado, fila de envio e confirmação do que foi realmente enviado.</p>
+      </div>
+      <div class="split">
+        <div class="rv">
+          <div class="demo chatbox">
+            <div class="flex between center" style="margin-bottom:12px">
+              <div class="flex gap8 center">
+                <span class="av" style="width:30px;height:30px;font-size:11px">AS</span>
+                <div><b style="font-size:13.5px">Aline Souza</b><br><span class="small" style="font-size:11px">autorizou lembretes ✓</span></div>
+              </div>
+              <span class="badge badge--live">consentido</span>
+            </div>
+            <div class="chatlog" id="cx-log"></div>
+            <div class="chipsrow" id="cx-chips">
+              <button data-m="Lembrete: check-in da manhã às 7h.">Check-in da manhã</button>
+              <button data-m="Treino hoje às 18h, no tatame 2.">Lembrete de treino</button>
+              <button data-m="Traga a proteção de canela para o treino de hoje.">Material</button>
+            </div>
+            <div class="flex gap8 mt16">
+              <input type="text" id="cx-in" placeholder="Escreva uma mensagem" aria-label="Mensagem">
+              <button class="btn btn--white btn--sm" id="cx-send">Preparar</button>
+            </div>
+            <div class="divider" style="margin:14px 0"></div>
+            <div class="flex between center wrapf gap12">
+              <span class="small" id="cx-queue">Fila: nenhuma mensagem preparada.</span>
+              <button class="btn btn--ghost btn--sm" id="cx-confirm" disabled>Confirmar envio</button>
+            </div>
+            <p class="note">Temas de saúde (lesão, dor, ciclo, peso, dieta, medicação) são bloqueados no envio automático. O registro do envio fica no histórico da comunicação.</p>
+          </div>
+        </div>
+        <div class="rv" data-d="1">
+          <div class="demo">
+            <span class="eyebrow" style="color:#8FA6CE">Próximos lembretes</span>
+            <div class="timeline mt16">
+              <div><b>07:00</b><span>Check-in da manhã · equipe</span><span class="badge badge--live">ativo</span></div>
+              <div><b>17:30</b><span>Lembrete de treino · Aline, Bruno</span><span class="badge badge--live">ativo</span></div>
+              <div><b>21:00</b><span>Pergunta de recuperação</span><span class="badge badge--dev">pausado</span></div>
+            </div>
+            <div class="divider" style="margin:20px 0"></div>
+            <span class="eyebrow" style="color:#8FA6CE">Bloqueios e regras</span>
+            <ul class="marks mt16">
+              <li>Menores de idade: conteúdo adequado à faixa</li>
+              <li>Saúde: só o profissional responsável escreve</li>
+              <li>Sem consentimento, nada é enviado</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI -->
+    <section class="modblock" id="ai">
+      <div class="modhead rv">
+        <div class="flex gap12 center wrapf">
+          <span class="badge badge--dev">Em desenvolvimento</span><span class="small" style="opacity:.7">Inteligência</span>
+        </div>
+        <h2>SET AI</h2>
+        <p class="lead" style="font-size:16px">Apoio para organizar o que já foi registrado: resumir a semana, sugerir uma mensagem, montar um relatório. Nada aqui inventa dado que não exista.</p>
+      </div>
+      <div class="split">
+        <div class="rv">
+          <div class="demo">
+            <div class="demo__head">
+              <span class="eyebrow" style="color:#8FA6CE">Exemplo de saída</span>
+              <span class="badge badge--tbd">texto fictício</span>
+            </div>
+            <div class="chipsrow" style="margin-top:0;margin-bottom:16px" id="ai-chips">
+              <button data-a="resumo">Resumo da semana</button>
+              <button data-a="mensagem">Mensagem para o atleta</button>
+              <button data-a="relatorio">Relatório da equipe</button>
+            </div>
+            <div id="ai-out"></div>
+            <p class="note">Esta é uma demonstração de formato. O SET AI não está integrado nesta página e não executa um modelo de linguagem aqui. As saídas abaixo são exemplos fixos, escritos para mostrar o tipo de resposta esperada.</p>
+          </div>
+        </div>
+        <div class="rv" data-d="1">
+          <div class="demo">
+            <span class="eyebrow" style="color:#8FA6CE">Princípios</span>
+            <ul class="marks mt16">
+              <li>Trabalha só com dados já registrados na equipe</li>
+              <li>Não faz diagnóstico nem prevê lesão</li>
+              <li>Temas de saúde ficam fora do texto automático</li>
+              <li>Toda sugestão passa por quem decide antes de enviar</li>
+            </ul>
+            <div class="divider" style="margin:20px 0"></div>
+            <span class="eyebrow" style="color:#8FA6CE">Estágio</span>
+            <p class="small mt8">Em desenvolvimento. Partes do SET Connect já usam preparação assistida de mensagens, com bloqueio de temas sensíveis e confirmação humana antes do envio.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDENT -->
+    <section class="modblock" id="student">
+      <div class="modhead rv">
+        <div class="flex gap12 center wrapf">
+          <span class="badge badge--dev">Em desenvolvimento</span><span class="small" style="opacity:.7">Educação</span>
+        </div>
+        <h2>SET Student</h2>
+        <p class="lead" style="font-size:16px">O ambiente educacional gratuito para estudantes com vínculo acadêmico. Biblioteca, anatomia, laboratório virtual e trilhas por área.</p>
+      </div>
+      <div class="rv">
+        <div class="libgrid" id="st-lib"></div>
+        <div class="mt24">
+          <a class="btn btn--white btn--sm" href="student.html">Ver a prévia do SET Student <span class="arw">→</span></a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+</main>
+<div id="site-foot"></div>
+
+<script src="js/set-core.js"></script>
+<script>
+(function(){
+  const S = window.SET;
+
+  /* ---------- MOTION: gráfico de ângulo ---------- */
+  const ang = [[0,120],[1,124],[2,131],[3,139],[4,148],[5,152],[6,150],[7,143],[8,134],[9,126]];
+  const maxA = 160;
+  S.$('#m-chart').innerHTML = ang.map(([f,v],i)=>
+    `<div class="b ${v===152?'hot':''}"><b>${v}°</b><i style="height:${Math.round(v/maxA*100)}%"></i><span>${i*2}</span></div>`).join('');
+
+  S.$$('[data-frame]').forEach(b=>b.addEventListener('click',()=>{
+    S.$$('[data-frame]').forEach(x=>x.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed','true');
+    S.toast('Quadro '+b.dataset.frame+' selecionado (ilustração estática nesta demo).');
+  }));
+
+  /* ---------- SCOUT ---------- */
+  const sc = { acts: [], round: 1, A:0, B:0 };
+  const PTS = { Circular:3, Banda:2, Frontal:2, Giro:4, Soco:1, Punicao:1 };
+
+  function scRender(){
+    const counts = {};
+    sc.acts.forEach(a=>{ counts[a.type]=(counts[a.type]||0)+1; });
+    const total = sc.acts.length;
+    S.$('#sc-stats').innerHTML = `
+      <div><span>Ações</span><b>${total}</b></div>
+      <div><span>Pontos A</span><b style="color:#5FE0A3">${sc.A}</b></div>
+      <div><span>Pontos B</span><b style="color:#FF7A6B">${sc.B}</b></div>
+      <div><span>Round</span><b>${sc.round}</b></div>`;
+    const types = ['Circular','Banda','Frontal','Giro','Soco','Punicao'];
+    const vals = types.map(t=>counts[t]||0);
+    const mx = Math.max(1,...vals);
+    S.$('#sc-chart').innerHTML = types.map((t,i)=>
+      `<div class="b ${vals[i]===mx&&mx>1?'hot':''}"><b>${vals[i]}</b><i style="height:${Math.round(vals[i]/mx*100)}%"></i><span>${t.slice(0,4)}</span></div>`).join('');
+
+    const read = [];
+    if (counts.Circular) read.push(`Chute circular foi a ação mais usada (${counts.Circular}×), com ${PTS.Circular} pontos por acerto.`);
+    if (counts.Giro) read.push(`Chute giratório apareceu ${counts.Giro}× — ação de maior valor (4 pontos).`);
+    if (counts.Punicao > 1) read.push(`${counts.Punicao} punições registradas: atenção à distância e à saída de área.`);
+    if (sc.A > sc.B + 6) read.push('A atleta abriu vantagem ampla no placar do scout.');
+    if (!read.length) read.push('Registre algumas ações para ver a leitura.');
+    S.$('#sc-read').innerHTML = read.map(r=>`<li>${r}</li>`).join('');
+    S.$('#sc-round').textContent = sc.round;
+  }
+
+  S.$$('#sc-pad button').forEach(b=>{
+    b.dataset.label = b.textContent.replace(/^Ação/, '').trim();
+    b.addEventListener('click', ()=>{
+      const type = b.dataset.a;
+      const label = b.dataset.label;
+      // dois toques: primeiro escolhe ação, depois quem pontuou
+      b.innerHTML = `<b>Quem pontuou?</b><span style="display:flex;gap:6px;margin-top:6px">
+        <span data-p="A" style="background:rgba(95,224,163,.18);border:1px solid rgba(95,224,163,.4);border-radius:6px;padding:3px 9px;font-size:12px">Aline</span>
+        <span data-p="B" style="background:rgba(255,122,107,.16);border:1px solid rgba(255,122,107,.4);border-radius:6px;padding:3px 9px;font-size:12px">Costa</span>
+      </span>`;
+      const restore = () => { b.innerHTML = `<b>Ação</b>${label}`; };
+      b.querySelectorAll('[data-p]').forEach(p=>{
+        p.addEventListener('click', ev=>{
+          ev.stopPropagation();
+          const who = p.dataset.p;
+          sc.acts.push({type, who});
+          const pts = PTS[type] || 1;
+          if (who === 'A') sc.A += pts; else sc.B += pts;
+          S.$('#sc-hint').textContent = `${type} para ${who==='A'?'Aline':'Costa'} (+${pts} no scout).`;
+          restore(); scRender(); S.toast(`${type} registrado para ${who==='A'?'Aline':'Costa'}.`);
+        });
+      });
+    });
+  });
+  S.$('#sc-next').addEventListener('click', ()=>{
+    if (!sc.acts.length) { S.toast('Registre ao menos uma ação antes de encerrar o round.'); return; }
+    sc.round++; scRender(); S.toast('Round '+sc.round+' iniciado.');
+  });
+  S.$('#sc-reset').addEventListener('click', ()=>{
+    sc.acts=[]; sc.A=0; sc.B=0; sc.round=1; scRender();
+    S.$$('#sc-pad button').forEach(b=>{
+      b.innerHTML = `<b>Ação</b>${b.dataset.label}`;
+    });
+    S.$('#sc-hint').textContent='Nenhuma ação registrada.';
+  });
+  scRender();
+
+  /* ---------- JUMP ---------- */
+  let jumps = [34.1, 35.0, 33.8];
+  function jRender(){
+    const norm = 35.2, today = jumps[jumps.length-1];
+    const mx = Math.max(...jumps, norm)*1.08;
+    S.$('#j-chart').innerHTML = jumps.map((v,i)=>
+      `<div class="b ${i===jumps.length-1?'hot':''}"><b>${S.num(v,1)}</b><i style="height:${Math.round(v/mx*100)}%"></i><span>${i===0?'Mai':i===1?'Jun':'Ago'}</span></div>`).join('');
+    S.$('#j-today').textContent = S.num(today,1);
+    const d = today - norm;
+    S.$('#j-diff').textContent = (d>0?'+':'−') + S.num(Math.abs(d),1);
+    S.$('#j-diff').style.color = d < -1 ? '#F0B23F' : '#5FE0A3';
+  }
+  S.$('#j-add').addEventListener('click', ()=>{
+    const v = parseFloat(S.$('#j-input').value);
+    if (!v || v < 15 || v > 60) { S.toast('Informe um valor entre 15 e 60 cm.'); return; }
+    jumps.push(Math.round(v*10)/10);
+    if (jumps.length > 8) jumps.shift();
+    jRender(); S.toast('Salto adicionado à série (demonstração).');
+  });
+  jRender();
+
+  /* ---------- REACTION ---------- */
+  const rz = S.$('#rz'), rzText = S.$('#rz-text');
+  let rTimes = [], rState = 'idle', rTimer = null, rStart = 0;
+  function rPaint(){
+    S.$('#r-n').textContent = rTimes.length;
+    S.$('#r-last').textContent = rTimes.length ? Math.round(rTimes[rTimes.length-1])+' ms' : '—';
+    S.$('#r-avg').textContent = rTimes.length ? Math.round(rTimes.reduce((a,b)=>a+b,0)/rTimes.length)+' ms' : '—';
+    S.$('#r-best').textContent = rTimes.length ? Math.round(Math.min(...rTimes))+' ms' : '—';
+  }
+  function rArm(){
+    rState='waiting'; rz.className='reactionzone'; rzText.textContent='Aguarde o verde…';
+    const delay = 1200 + Math.random()*2600;
+    rTimer = setTimeout(()=>{
+      rState='go'; rz.className='reactionzone go'; rzText.textContent='TOQUE AGORA';
+      rStart = performance.now();
+    }, delay);
+  }
+  function rHit(){
+    if (rState==='idle' || rState==='done') { rArm(); return; }
+    if (rState==='waiting') {
+      clearTimeout(rTimer); rState='idle'; rz.className='reactionzone';
+      rzText.textContent='Antecipou. Toque para tentar de novo.'; return;
+    }
+    if (rState==='go') {
+      const t = performance.now()-rStart;
+      rTimes.push(t); rState='idle'; rz.className='reactionzone';
+      rzText.textContent = Math.round(t)+' ms · toque para tentar de novo';
+      rPaint();
+    }
+  }
+  rz.addEventListener('click', rHit);
+  rz.addEventListener('keydown', e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); rHit(); } });
+  S.$('#r-reset').addEventListener('click', ()=>{
+    clearTimeout(rTimer); rTimes=[]; rState='idle'; rz.className='reactionzone';
+    rzText.textContent='Toque para começar'; rPaint();
+  });
+  rPaint();
+
+  /* ---------- TV ---------- */
+  const TV = [
+    ['Copa Estadual 2026 · final','Aline Souza · -57 kg','🥋','2 rounds'],
+    ['Copa Estadual 2026 · semifinal','Bruno Lima · -68 kg','🥋','3 rounds'],
+    ['Simulado interno · março','Diego Alves × Lucas Freire','🎥','amistoso'],
+    ['Campeonato Brasileiro · 2025','Carla Nunes · -49 kg','🏆','quartas'],
+    ['Treino técnico aberto','Equipe · tatame 2','🎬','sessão'],
+    ['Aula de banda','Trilha do Play · capítulo 3','📺','aula']
+  ];
+  S.$('#tv-grid').innerHTML = TV.map(([t,s,e,tag])=>`
+    <button class="vid" aria-label="Abrir ${t}">
+      <div class="thumb">${e}</div>
+      <div><h4>${t}</h4><p>${s} · ${tag}</p></div>
+    </button>`).join('');
+  S.$$('#tv-grid .vid').forEach(b=>b.addEventListener('click',()=>{
+    S.modal('Biblioteca demonstrativa', `<p class="small">Este é um exemplo de item da SET TV. Nenhum vídeo real é exibido nesta demonstração.</p>
+      <p class="mt16"><b>${b.querySelector('h4').textContent}</b><br><span class="small">${b.querySelector('p').textContent}</span></p>
+      <p class="mt24 small">No app, a permissão de assistir e de enviar vídeos depende da função de cada pessoa na equipe.</p>`);
+  }));
+
+  /* ---------- PLAY ---------- */
+  const LESSONS = [
+    ['01 · Base e guarda','Postura, distância e leitura do oponente antes do chute.'],
+    ['02 · Câmara e quadril','Como a rotação do quadril gera velocidade.'],
+    ['03 · Chute circular','Trajetória, ponto de contato e retorno.'],
+    ['04 · Variações','Banda, frontal e combinações de dois chutes.'],
+    ['05 · Aplicação na luta','Quando usar e como não ser contra-atacado.']
+  ];
+  let cur = 0, done = new Set();
+  function plRender(){
+    S.$('#pl-list').innerHTML = LESSONS.map(([t],i)=>`
+      <div class="playrow" role="button" tabindex="0" aria-current="${i===cur}" data-i="${i}">
+        <b>${done.has(i)?'✓':i+1}</b><span>${t.replace(/^\d+ · /,'')}</span>
+        <span class="small" style="font-size:11px">${done.has(i)?'estudada':'aberta'}</span>
+      </div>`).join('');
+    S.$$('#pl-list .playrow').forEach(r=>{
+      const go = ()=>{ cur = Number(r.dataset.i); plRender(); };
+      r.addEventListener('click', go);
+      r.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } });
+    });
+    S.$('#pl-progress').textContent = `${done.size} de ${LESSONS.length} aulas concluídas`;
+    S.$('#pl-title').textContent = LESSONS[cur][0];
+    S.$('#pl-desc').textContent = LESSONS[cur][1];
+  }
+  S.$('#pl-done').addEventListener('click', ()=>{
+    if (done.has(cur)) { S.toast('Esta aula já está marcada como estudada.'); return; }
+    done.add(cur); plRender(); S.toast('Aula marcada como estudada (demonstração).');
+  });
+  S.$('#pl-save').addEventListener('click', ()=>{
+    const v = S.$('#pl-note').value.trim();
+    S.$('#pl-saved').innerHTML = v ? '<span class="badge badge--live">anotação salva</span> só nesta demonstração.' : 'Escreva algo antes de salvar.';
+  });
+  S.$('#pl-send').addEventListener('click', ()=>{
+    const v = S.$('#pl-q').value.trim();
+    if (!v) { S.toast('Escreva a dúvida antes de enviar.'); return; }
+    S.$('#pl-qsent').innerHTML = '<span class="badge badge--live">dúvida enviada</span> aparece no painel do técnico (demonstração).';
+    S.$('#pl-q').value='';
+  });
+  plRender();
+
+  /* ---------- CONNECT ---------- */
+  const CLog = [
+    ['them','Aline','Bom dia! Check-in da manhã respondido.'],
+    ['me','Técnico','Perfeito. Hoje o treino é técnico, 18h no tatame 2.']
+  ];
+  let queue = null;
+  function cxRender(){
+    S.$('#cx-log').innerHTML = CLog.map(([k,who,msg])=>
+      `<div class="msg ${k}"><span class="who">${who}</span>${msg}</div>`).join('');
+    S.$('#cx-log').scrollTop = 9999;
+  }
+  function cxSetQueue(msg){
+    queue = msg;
+    S.$('#cx-queue').innerHTML = msg ? `Fila: <b>${S.esc(msg)}</b>` : 'Fila: nenhuma mensagem preparada.';
+    S.$('#cx-confirm').disabled = !msg;
+  }
+  S.$$('#cx-chips button').forEach(b=>b.addEventListener('click',()=>cxSetQueue(b.dataset.m)));
+  S.$('#cx-send').addEventListener('click', ()=>{
+    const v = S.$('#cx-in').value.trim();
+    if(!v){ S.toast('Escreva a mensagem.'); return; }
+    if (/dor|lesão|lesao|peso|dieta|remédio|remedio|remédios|medicamento|menstrua/i.test(v)) {
+      S.toast('Tema de saúde bloqueado no envio automático.');
+      return;
+    }
+    cxSetQueue(v); S.$('#cx-in').value='';
+  });
+  S.$('#cx-confirm').addEventListener('click', ()=>{
+    if (!queue) return;
+    CLog.push(['me','Técnico', queue]);
+    CLog.push(['them','Aline','Recebido! 👍']);
+    cxRender(); cxSetQueue(null); S.toast('Envio confirmado e registrado (demonstração).');
+  });
+  cxRender();
+
+  /* ---------- AI ---------- */
+  const AI = {
+    resumo:`<div class="aimsg"><small>Resumo da semana · equipe</small>
+      <b>12 atletas acompanhados.</b> 9 responderam o check-in todos os dias; 3 falharam em pelo menos um dia.
+      Carga média subiu 8% em relação à semana anterior, com dois atletas acima do limite definido pelo preparador.
+      Dor foi relatada por 4 atletas, concentrada em joelho e lombar.</div>
+      <p class="small">Gerado apenas a partir do que está registrado no app. Sem diagnóstico e sem previsão de lesão.</p>`,
+    mensagem:`<div class="aimsg"><small>Mensagem sugerida · lembrete de treino</small>
+      “Pessoal, hoje o treino é técnico às 18h, no tatame 2. Quem ainda não fez o check-in, faz antes de sair de casa.”</div>
+      <p class="small">A mensagem fica na fila e só sai depois da confirmação de uma pessoa. Temas de saúde não entram neste texto.</p>`,
+    relatorio:`<div class="aimsg"><small>Relatório · leitura da equipe</small>
+      Prontidão média: <b>82%</b> · carga média (aguda:crônica): <b>1,21</b><br>
+      Atletas com alerta: <b>3</b> · sem queixa de dor: <b>8</b><br>
+      Frequência de check-in na semana: <b>91%</b></div>
+      <p class="small">Números de exemplo. No produto, o relatório usa somente dados já registrados pela equipe.</p>`
+  };
+  S.$$('#ai-chips button').forEach(b=>b.addEventListener('click',()=>{
+    S.$$('#ai-chips button').forEach(x=>x.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed','true');
+    S.$('#ai-out').innerHTML = AI[b.dataset.a];
+  }));
+  S.$('#ai-out').innerHTML = AI.resumo;
+
+  /* ---------- STUDENT ---------- */
+  const LIB = [
+    ['Biblioteca científica','Artigos e resumos por área'],
+    ['Anatomia interativa','Sistemas e estruturas em camadas'],
+    ['Anatomia topográfica','Aplicada ao movimento esportivo'],
+    ['Biomecânica','Força, alavanca e ângulo'],
+    ['Fisiologia','Resposta ao esforço e recuperação'],
+    ['Laboratório virtual','Simulações guiadas'],
+    ['Estudos de caso','Situações comentadas'],
+    ['Calculadoras','Índices e protocolos'],
+    ['Questionários','Fixação por trilha'],
+    ['Glossário','Vocabulário do esporte'],
+    ['Videoaulas','Aulas curtas por tema'],
+    ['Trilhas','Sequência por área de conhecimento']
+  ];
+  S.$('#st-lib').innerHTML = LIB.map(([t,d])=>`<div><b>${t}</b><span>${d}</span></div>`).join('');
+
+  // reveals
+  const io = new IntersectionObserver(en=>en.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
+  S.$$('.rv:not(.in)').forEach(el=>io.observe(el));
+})();
+</script>
+</body>
+</html>
