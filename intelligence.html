@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SET Intelligence — tecnologias esportivas</title>
+<meta name="description" content="As tecnologias do SET: Motion, Jump, Jump Pro 2 e Reaction. E os conceitos de expansão futura: Sprint, Balance, Agility, Vision, Jump Mat e sensores.">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="icon" href="img/set-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/set.css">
+<style>
+  .techrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3.4vw,56px);
+    align-items:center;padding-block:clamp(32px,5vw,64px);border-top:1px solid rgba(255,255,255,.1)}
+  .techrow:first-of-type{border-top:0}
+  .techrow:nth-child(even) .txt{order:2}
+  @media (max-width:900px){.techrow{grid-template-columns:1fr}.techrow:nth-child(even) .txt{order:0}}
+  .techrow h3{font-size:clamp(24px,3vw,38px);margin-bottom:12px}
+  .visual{aspect-ratio:4/3;border:1px solid rgba(255,255,255,.12);border-radius:var(--r-l);
+    background:radial-gradient(120% 120% at 25% 0%,#16233C,#0A0F18 72%);position:relative;overflow:hidden}
+  .visual svg{position:absolute;inset:0;width:100%;height:100%}
+  .futuregrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .future{border:1px dashed rgba(255,255,255,.2);border-radius:var(--r-m);padding:18px;
+    background:rgba(255,255,255,.015)}
+  .future b{display:block;font-size:15px;margin-bottom:6px}
+  .future span{font-size:13px;color:var(--muted-d)}
+  .scale-note{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:24px}
+  .scale-note div{border-left:2px solid #5FE0A3;padding-left:14px;font-size:13.5px;color:var(--muted-d)}
+  .scale-note div:nth-child(2){border-color:#F0B23F}
+  .scale-note div:nth-child(3){border-color:#9DBCEA}
+  .scale-note b{color:#fff;display:block;margin-bottom:3px;font-size:13px}
+</style>
+</head>
+<body data-theme="dark">
+<div id="site-top"></div>
+
+<main id="main">
+
+<section class="band dark" style="padding-top:calc(72px + clamp(44px,6vw,80px))">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="eyebrow">SET Intelligence</p>
+      <h2>Tecnologia esportiva, com o nome do que é cada coisa.</h2>
+      <p class="lead">Aqui estão as tecnologias do SET e o que mede o quê. A diferença entre uma medição real, uma simulação e um conceito futuro é dita em cada item.</p>
+    </div>
+
+    <div class="scale-note rv">
+      <div><b>Medição real</b>Dado capturado do atleta no app ou no equipamento.</div>
+      <div><b>Simulação</b>Experiência demonstrativa, sem gerar dado oficial.</div>
+      <div><b>Conceito</b>Tecnologia em estudo, sem produto disponível.</div>
+    </div>
+  </div>
+</section>
+
+<div class="band dark" style="padding-top:0">
+  <div class="wrap">
+
+    <article class="techrow">
+      <div class="txt rv">
+        <div class="flex gap12 center wrapf" style="margin-bottom:12px">
+          <span class="badge badge--live">Disponível · experimental</span>
+          <span class="small" style="opacity:.65">medição real por vídeo</span>
+        </div>
+        <h3>SET Motion</h3>
+        <p class="lead" style="font-size:15.5px">Análise de movimento a partir de vídeo: marcações corporais, ângulos articulares e gráfico por quadro.</p>
+        <ul class="marks">
+          <li>Marcadores de articulação e ângulo</li>
+          <li>Leitura quadro a quadro com navegação</li>
+          <li>Processamento no dispositivo, sem envio do vídeo</li>
+        </ul>
+        <p class="small mt16">Limite declarado: ângulos projetados em 2D, não medidas anatômicas 3D. Oclusão e enquadramento alteram a leitura.</p>
+        <a class="btn btn--ghost btn--sm mt16" href="modulos.html#motion">Ver a demonstração <span class="arw">→</span></a>
+      </div>
+      <div class="visual rv" data-d="1" aria-hidden="true">
+        <svg viewBox="0 0 400 300">
+          <g stroke="#D5DCE8" stroke-width="6" stroke-linecap="round" fill="none">
+            <path d="M200 70 V140"/><path d="M200 140 L172 214 L184 270"/><path d="M200 140 L236 196 L264 236"/>
+            <path d="M200 86 L158 118"/><path d="M200 86 L246 100"/>
+          </g>
+          <g fill="#5FE0A3"><circle cx="200" cy="70" r="4"/><circle cx="158" cy="118" r="4"/><circle cx="246" cy="100" r="4"/>
+            <circle cx="200" cy="140" r="4"/><circle cx="172" cy="214" r="4"/><circle cx="184" cy="270" r="4"/>
+            <circle cx="236" cy="196" r="4"/><circle cx="264" cy="236" r="4"/></g>
+          <path d="M172 214 A 40 40 0 0 1 194 182" stroke="#FF7A6B" stroke-width="2" fill="none"/>
+          <text x="140" y="198" fill="#8FA6CE" font-size="11" font-family="Manrope">148°</text>
+        </svg>
+      </div>
+    </article>
+
+    <article class="techrow">
+      <div class="txt rv">
+        <div class="flex gap12 center wrapf" style="margin-bottom:12px">
+          <span class="badge badge--live">Disponível</span>
+          <span class="small" style="opacity:.65">medição real</span>
+        </div>
+        <h3>SET Jump</h3>
+        <p class="lead" style="font-size:15.5px">Salto com contramovimento registrado e comparado ao histórico do próprio atleta.</p>
+        <ul class="marks">
+          <li>Série de saltos com melhor e média</li>
+          <li>Diferença em relação ao normal do atleta</li>
+          <li>Uso como indicador de prontidão do dia</li>
+        </ul>
+        <a class="btn btn--ghost btn--sm mt16" href="modulos.html#jump">Ver a demonstração <span class="arw">→</span></a>
+      </div>
+      <div class="visual rv" data-d="1" aria-hidden="true">
+        <svg viewBox="0 0 400 300">
+          <g stroke="#25344F" stroke-width="1"><path d="M60 240h280M60 190h280M60 140h280M60 90h280"/></g>
+          <g fill="#3B5C96">
+            <rect x="86" y="176" width="34" height="64" rx="4"/><rect x="140" y="150" width="34" height="90" rx="4"/>
+            <rect x="194" y="188" width="34" height="52" rx="4"/><rect x="248" y="132" width="34" height="108" rx="4"/>
+            <rect x="302" y="160" width="34" height="80" rx="4"/>
+          </g>
+          <path d="M70 168 L132 142 L186 180 L240 124 L296 152 L348 140" stroke="#5FE0A3" stroke-width="2" fill="none"/>
+          <g fill="#5FE0A3"><circle cx="70" cy="168" r="3"/><circle cx="132" cy="142" r="3"/><circle cx="186" cy="180" r="3"/><circle cx="240" cy="124" r="3"/><circle cx="296" cy="152" r="3"/><circle cx="348" cy="140" r="3"/></g>
+          <text x="60" y="272" fill="#8FA6CE" font-size="10" font-family="Manrope">SÉRIE DE CMJ · cm</text>
+        </svg>
+      </div>
+    </article>
+
+    <article class="techrow">
+      <div class="txt rv">
+        <div class="flex gap12 center wrapf" style="margin-bottom:12px">
+          <span class="badge badge--plan">Planejado</span>
+          <span class="small" style="opacity:.65">conceito de equipamento</span>
+        </div>
+        <h3>SET Jump Pro 2</h3>
+        <p class="lead" style="font-size:15.5px">Evolução do SET Jump com plataforma de contato, prevista para os planos de equipe após validação do equipamento.</p>
+        <ul class="marks">
+          <li>Plataforma de contato para leitura mais precisa</li>
+          <li>Séries de saltos com intervalo controlado</li>
+          <li>Integração com o histórico do atleta</li>
+        </ul>
+        <p class="small mt16">Status real: em desenvolvimento e ainda sem produto à venda. Nada aqui é uma promessa de data.</p>
+      </div>
+      <div class="visual rv" data-d="1" aria-hidden="true">
+        <svg viewBox="0 0 400 300">
+          <rect x="70" y="196" width="260" height="18" rx="6" fill="#22304A" stroke="#3B5C96"/>
+          <g stroke="#3B5C96" stroke-dasharray="4 4"><path d="M104 196v-60M300 196v-60"/></g>
+          <rect x="80" y="120" width="240" height="10" rx="5" fill="rgba(95,224,163,.18)" stroke="#5FE0A3" stroke-dasharray="5 4"/>
+          <text x="80" y="106" fill="#5FE0A3" font-size="11" font-family="Manrope">PLATAFORMA DE CONTATO</text>
+          <text x="70" y="248" fill="#8FA6CE" font-size="10" font-family="Manrope">CONCEITO · NÃO É FOTOGRAFIA DE PRODUTO</text>
+          <circle cx="200" cy="150" r="16" stroke="#8FA6CE" fill="none" stroke-width="1.2"/>
+          <path d="M200 134v32M184 150h32" stroke="#8FA6CE" stroke-width="1.2"/>
+        </svg>
+      </div>
+    </article>
+
+    <article class="techrow">
+      <div class="txt rv">
+        <div class="flex gap12 center wrapf" style="margin-bottom:12px">
+          <span class="badge badge--dev">Em desenvolvimento</span>
+          <span class="small" style="opacity:.65">experimento</span>
+        </div>
+        <h3>SET Reaction</h3>
+        <p class="lead" style="font-size:15.5px">Tempo de resposta a um estímulo visual, medido na tela do aparelho.</p>
+        <ul class="marks">
+          <li>Estímulo com atraso aleatório</li>
+          <li>Registro em milissegundos</li>
+          <li>Média e melhor da série</li>
+        </ul>
+        <p class="small mt16">Não é avaliação esportiva validada. O protocolo ainda será estudado antes de qualquer uso em decisão.</p>
+        <a class="btn btn--ghost btn--sm mt16" href="modulos.html#reaction">Testar agora <span class="arw">→</span></a>
+      </div>
+      <div class="visual rv" data-d="1" aria-hidden="true">
+        <svg viewBox="0 0 400 300">
+          <rect x="60" y="70" width="280" height="160" rx="14" fill="#0D1420" stroke="#2C4A7C"/>
+          <circle cx="200" cy="150" r="46" fill="rgba(95,224,163,.14)" stroke="#5FE0A3"/>
+          <text x="200" y="158" text-anchor="middle" fill="#5FE0A3" font-size="20" font-weight="800" font-family="Manrope">242</text>
+          <text x="200" y="176" text-anchor="middle" fill="#8FA6CE" font-size="10" font-family="Manrope">ms</text>
+          <text x="60" y="258" fill="#8FA6CE" font-size="10" font-family="Manrope">EXPERIMENTO · NÃO VALIDADO</text>
+        </svg>
+      </div>
+    </article>
+
+  </div>
+</div>
+
+<section class="band dark-2">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <p class="eyebrow">Expansão futura</p>
+      <h2>O que está em estudo.</h2>
+      <p class="lead">Conceitos de tecnologia que dependem de pesquisa, hardware e validação. Nenhum deles está à venda ou tem data definida.</p>
+    </div>
+    <div class="futuregrid rv">
+      <div class="future"><b>SET Sprint</b><span>Avaliação de aceleração e velocidade em curta distância.</span></div>
+      <div class="future"><b>SET Balance</b><span>Estabilidade e controle postural em apoio unilateral.</span></div>
+      <div class="future"><b>SET Agility</b><span>Mudança de direção com estímulo e resposta.</span></div>
+      <div class="future"><b>SET Vision</b><span>Leitura de tempo de resposta e atenção visual aplicada.</span></div>
+      <div class="future"><b>SET Jump Mat</b><span>Tapete de contato para séries de salto sem operador.</span></div>
+      <div class="future"><b>Balanças conectadas</b><span>Peso e composição corporal registrados direto no app.</span></div>
+      <div class="future"><b>Sensores esportivos</b><span>Integração de equipamentos de terceiros via SET API.</span></div>
+      <div class="future"><b>SET API</b><span>Acesso programático aos dados autorizados da equipe.</span></div>
+    </div>
+    <p class="small mt24 rv">Todos os itens acima são conceitos. Não há prazo, preço ou disponibilidade definidos.</p>
+  </div>
+</section>
+
+<section class="band paper">
+  <div class="wrap tc">
+    <h2 style="max-width:26ch;margin-inline:auto">Ver a tecnologia funcionando vale mais que a lista.</h2>
+    <p class="lead" style="margin:18px auto 0">As demonstrações mostram o que existe hoje, com os limites declarados.</p>
+    <div class="flex gap12 wrapf" style="justify-content:center;margin-top:30px">
+      <a class="btn btn--ink" href="modulos.html">Abrir as demonstrações <span class="arw">→</span></a>
+      <a class="btn btn--outline" href="planos.html">Ver planos</a>
+    </div>
+  </div>
+</section>
+
+</main>
+<div id="site-foot"></div>
+<script src="js/set-core.js"></script>
+<script>
+(function(){
+  const S = window.SET;
+  const io = new IntersectionObserver(en=>en.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
+  S.$$('.rv:not(.in)').forEach(el=>io.observe(el));
+})();
+</script>
+</body>
+</html>
