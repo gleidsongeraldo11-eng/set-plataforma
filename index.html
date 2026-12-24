@@ -3,51 +3,212 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SET — O futuro do esporte começa aqui</title>
-<meta name="description" content="SET é o ecossistema de tecnologia esportiva para atletas, treinadores e equipes. Gestão, monitoramento, análise de movimento, saúde e conteúdo em um só lugar.">
+<title>SET — o check-in do atleta vira decisão de treino no mesmo painel</title>
+<meta name="description" content="Carga, prontidão, dor e vídeo de toda a equipe num lugar. Fisioterapeuta, preparador e nutricionista enxergam a área de cada um — o treinador decide com o histórico do atleta na mão.">
 <meta name="theme-color" content="#0A0A0A">
-<meta property="og:title" content="SET — O futuro do esporte começa aqui">
-<meta property="og:description" content="Tecnologia para quem vive o esporte.">
+<meta property="og:title" content="SET — o check-in do atleta vira decisão de treino no mesmo painel">
+<meta property="og:description" content="Painel da comissão técnica: carga, prontidão, dor e vídeo da equipe num lugar.">
 <meta property="og:image" content="https://set-plataforma-teste.vercel.app/img/hero.jpg">
 <link rel="icon" href="img/set-icon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://gleidsongeraldo11-eng.github.io/set-plataforma/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/set.css">
+<style>
+  .hero h1{max-width:22ch}
+  .hero .offer{margin-top:22px;font-size:15px;font-weight:700;color:#D5DCE8;max-width:46ch}
+  .hero__foot b{font-size:clamp(16px,1.5vw,21px);letter-spacing:-.02em}
+  .hero__foot span{letter-spacing:.06em;text-transform:none;font-size:13px;font-weight:600}
+  .ptbl{min-width:720px}
+  .ptbl th.num,.ptbl td.num{text-align:right;white-space:nowrap}
+  .ptbl .anual{background:rgba(16,31,64,.055)}
+  .ptbl thead th.anual{background:rgba(16,31,64,.09);color:var(--navy)}
+  .ptbl tbody tr:hover td.anual{background:rgba(16,31,64,.09)}
+  .ptbl td small{display:block;font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:2px}
+  .ptbl td b{font-weight:700}
+  .ptbl .tag-20{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+    background:var(--navy);color:#fff;border-radius:4px;padding:2px 6px;margin-left:6px;vertical-align:middle}
+  .trial-box{display:inline-block;text-align:left;margin-top:6px}
+
+  .lanstrip{background:var(--navy);color:#fff;font-size:14px;font-weight:600;letter-spacing:-.01em}
+  .lanstrip .wrap{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;
+    padding-block:11px;text-align:center}
+  .lanstrip b{font-weight:800}
+  .lanstrip .tag{background:#fff;color:var(--navy);font-size:10.5px;font-weight:800;letter-spacing:.12em;
+    text-transform:uppercase;padding:3px 8px;border-radius:4px;white-space:nowrap}
+  .lanstrip a{text-decoration:underline;text-underline-offset:3px;font-weight:700}
+  .lanstrip a:hover{opacity:.8}
+  .launch{padding-block:clamp(40px,5vw,64px)}
+  .launch .grid{gap:clamp(12px,1.4vw,18px)}
+  .launch .item{border-left:2px solid var(--navy);padding-left:16px}
+  .launch .item span{display:block;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--navy);margin-bottom:7px}
+  .launch .item p{font-size:15px;color:var(--muted);line-height:1.5}
+  @media (max-width:600px){ .lanstrip{font-size:13px} .lanstrip .wrap{padding-block:10px} }
+
+  @media (max-width:760px){
+    .ptbl{min-width:0}
+    .ptbl thead{display:none}
+    .ptbl,.ptbl tbody,.ptbl tr,.ptbl td{display:block;width:100%}
+    .ptbl tbody tr{border:1px solid var(--line-l);border-radius:14px;padding:14px 16px;margin:0 0 12px;background:#fff}
+    .ptbl tbody tr:hover td{background:transparent}
+    .ptbl td{border:0;padding:4px 0;text-align:left!important}
+    .ptbl td::before{content:attr(data-l);display:block;font-size:10.5px;font-weight:800;letter-spacing:.1em;
+      text-transform:uppercase;color:var(--muted);margin-top:8px}
+    .ptbl td:first-child::before{display:none}
+    .ptbl td:first-child{padding-bottom:6px;font-size:17px}
+    .ptbl td.anual{background:none;color:#0A0A0A}
+    .ptbl td.anual::before{color:var(--navy)}
+    .ptbl .anual b{font-size:20px}
+  }
+</style>
 </head>
 <body data-theme="dark">
 <div id="site-top"></div>
 
+<div class="lanstrip">
+  <div class="wrap">
+    <span class="tag">Lançamento</span>
+    <span>Teste o SET com a sua equipe — <b>R$ 17,50 por 14 dias, 5 acessos</b>. Abatido na primeira fatura se fechar.</span>
+    <a href="#teste">Quero testar</a>
+  </div>
+</div>
+
 <main id="main">
 
-  <!-- HERO -->
+  <!-- 1. TOPO -->
   <section class="hero">
     <div class="hero__media">
       <img src="https://set-plataforma-teste.vercel.app/img/hero.jpg" alt="Atleta de taekwondo em chute alto, em academia escura com luz lateral" width="1248" height="832" fetchpriority="high">
     </div>
     <div class="wrap hero__inner">
-      <p class="eyebrow" style="color:#9DBCEA">Sports · Evolution · Technology</p>
-      <h1>SET — O futuro do esporte começa aqui.</h1>
-      <p class="lead">Tecnologia para quem vive o esporte.</p>
+      <p class="eyebrow" style="color:#9DBCEA">Para comissão técnica</p>
+      <h1>O check-in do atleta vira decisão de treino no mesmo painel.</h1>
+      <p class="lead">Carga, prontidão, dor e vídeo de toda a equipe num lugar. Fisioterapeuta, preparador e nutricionista enxergam a área de cada um — o treinador decide com o histórico do atleta na mão.</p>
       <div class="cta">
-        <a class="btn btn--white" href="ecossistema.html">Explorar o ecossistema <span class="arw">→</span></a>
-        <a class="btn btn--ghost" href="modulos.html">Experimentar o SET</a>
-        <a class="btn btn--ghost" href="planos.html">Conhecer os planos</a>
+        <a class="btn btn--white" href="comissao.html">Ver o painel da comissão <span class="arw">→</span></a>
       </div>
+      <p class="mt16"><a class="linkarrow" href="planos.html">Conhecer os planos</a></p>
       <div class="hero__foot">
-        <div><b>18</b><span>produtos no ecossistema</span></div>
-        <div><b>6</b><span>modalidades mapeadas</span></div>
-        <div><b>1</b><span>lugar para a equipe toda</span></div>
+        <div><b>5 funções</b><span>no mesmo painel</span></div>
+        <div><b>Segundos</b><span>para responder o check-in</span></div>
+        <div><b>12 atletas</b><span>na demo</span></div>
       </div>
     </div>
-    <div class="scrollhint" aria-hidden="true">Role <i></i></div>
   </section>
 
-  <!-- CONEXÃO -->
-  <section class="band dark-2" aria-labelledby="conexao-t">
+  <!-- 3. DOR -->
+  <section class="band dark" id="rotina" aria-labelledby="pq-t">
     <div class="wrap">
       <div class="sec-head rv">
-        <p class="eyebrow">Conexão</p>
+        <p class="eyebrow">A mesma equipe</p>
+        <h2 id="pq-t">A mesma equipe. Duas rotinas.</h2>
+        <p class="lead">Não é sobre ter mais ferramenta. É sobre a informação chegar inteira em quem decide.</p>
+      </div>
+
+      <div class="compare rv">
+        <div class="pane pane--before">
+          <span class="pane__label">Sem o SET</span>
+          <h3 style="color:#0A0A0A">Cada informação num lugar</h3>
+          <div class="mess">
+            <div class="mess__item" style="--tilt:-.7deg">📄 <span>Planilha de carga de <b>março</b>, última edição há 19 dias</span></div>
+            <div class="mess__item" style="--tilt:.5deg">💬 <span>“Quem tá com dor no joelho?” — <b>grupo de 47 pessoas</b></span></div>
+            <div class="mess__item" style="--tilt:-.4deg">📓 <span>Caderno do check-in, <b>página 62</b></span></div>
+            <div class="mess__item" style="--tilt:.8deg">🎥 <span>Vídeo da luta no <b>celular do auxiliar</b></span></div>
+            <div class="mess__item" style="--tilt:-.6deg">📋 <span>Avaliação física em <b>PDF solto no e-mail</b></span></div>
+          </div>
+        </div>
+
+        <div class="pane pane--after">
+          <span class="pane__label">Com o SET</span>
+          <h3>Uma rotina só</h3>
+          <div class="mess">
+            <div class="mess__item">📊 <span><b>Carga e prontidão</b> atualizadas no painel do dia</span></div>
+            <div class="mess__item">🩺 <span><b>Dor e lesão</b> registradas por região e liberadas para o treino</span></div>
+            <div class="mess__item">✅ <span><b>Check-in</b> respondido pelo atleta e lido pela comissão</span></div>
+            <div class="mess__item">🎬 <span><b>Vídeo e scout</b> arquivados no perfil do atleta</span></div>
+            <div class="mess__item">📈 <span><b>Histórico</b> comparado com o próprio atleta, não com a média</span></div>
+          </div>
+        </div>
+      </div>
+
+      <p class="small mt24 rv" style="max-width:66ch">Exemplo de rotina para mostrar a diferença de organização. Não representa resultado garantido nem desempenho de equipe específica.</p>
+
+      <div class="mt48 rv">
+        <div class="flex between center wrapf gap12" style="margin-bottom:18px">
+          <div>
+            <p class="eyebrow">Do check-in à decisão</p>
+            <h3 style="margin-top:8px;font-size:clamp(20px,2.4vw,28px)">Veja o caminho de um check-in.</h3>
+          </div>
+          <button class="btn btn--ghost btn--sm" id="pq-run">Rodar o exemplo</button>
+        </div>
+        <div class="demo" id="pq-demo" aria-live="polite">
+          <p class="small" style="color:#9AA4B4">Clique em "Rodar o exemplo" para acompanhar o mesmo dado passando por três pessoas.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. DEMO -->
+  <section class="band paper" id="demos" aria-labelledby="exp-t">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <p class="eyebrow">Experimente antes de contratar</p>
+        <h2 id="exp-t">Entre na rotina sem criar conta.</h2>
+        <p class="lead">Três demonstrações navegáveis. Abra, clique e veja a rotina por dentro.</p>
+      </div>
+
+      <div class="grid g3">
+        <a class="card rv" href="atleta.html" data-d="1" style="display:block">
+          <span class="kicker">Demonstração 01</span>
+          <h4>Um dia na vida do atleta</h4>
+          <p>Siga do despertar à competição. Responda o check-in, aponte onde dói e veja a evolução.</p>
+          <p class="mt16"><span class="linkarrow">Abrir <span class="arw">→</span></span></p>
+        </a>
+        <a class="card rv" href="comissao.html" data-d="2" style="display:block">
+          <span class="kicker">Demonstração 02</span>
+          <h4>O painel da comissão</h4>
+          <p>12 atletas, cinco funções profissionais e os indicadores que cada uma realmente usa.</p>
+          <p class="mt16"><span class="linkarrow">Abrir <span class="arw">→</span></span></p>
+        </a>
+        <a class="card rv" href="modulos.html" data-d="3" style="display:block">
+          <span class="kicker">Demonstração 03</span>
+          <h4>Os módulos por dentro</h4>
+          <p>Motion, Scout, Jump, Reaction, TV, Play, Connect, AI e Student. Cada um com uma demo navegável.</p>
+          <p class="mt16"><span class="linkarrow">Abrir <span class="arw">→</span></span></p>
+        </a>
+      </div>
+
+      <p class="small mt24 rv" style="opacity:.75">As demonstrações usam dados de exemplo.</p>
+    </div>
+  </section>
+
+  <!-- LANÇAMENTO -->
+  <section class="band paper launch" id="lancamento" aria-labelledby="lan-t">
+    <div class="wrap">
+      <div class="sec-head rv" style="margin-bottom:26px">
+        <p class="eyebrow">Lançamento</p>
+        <h2 id="lan-t" style="font-size:clamp(26px,3.4vw,44px)">O SET abre para as primeiras equipes.</h2>
+        <p class="lead">O painel da comissão está pronto para uso. A entrada é por teste, com um número fixo de acessos, para a equipe inteira experimentar junto.</p>
+      </div>
+      <div class="grid g3">
+        <div class="item rv"><span>O que abre agora</span>
+          <p>Teste de 14 dias com 5 acessos, por R$ 17,50. Se fechar, o valor é abatido na primeira fatura.</p></div>
+        <div class="item rv" data-d="1"><span>O que já está no painel</span>
+          <p>Check-in, carga, prontidão, dor e vídeo da equipe no mesmo lugar, com o histórico de cada atleta.</p></div>
+        <div class="item rv" data-d="2"><span>Preço de lançamento</span>
+          <p>Os valores desta página são válidos até 31/01/2027, no mensal e no anual.</p></div>
+      </div>
+      <p class="small mt32 rv" style="opacity:.75">A decisão continua sendo do treinador. As demonstrações usam dados de exemplo.</p>
+    </div>
+  </section>
+
+  <!-- 5. QUEM FAZ O QUÊ -->
+  <section class="band dark-2" id="fluxo" aria-labelledby="conexao-t">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <p class="eyebrow">Quem faz o quê</p>
         <h2 id="conexao-t">Atleta, comissão e tecnologia falando a mesma língua.</h2>
         <p class="lead">Cada parte da equipe registra o que vive. O SET organiza, cruza e devolve em decisão. Nada de dado guardado em caderno, planilha e grupo de mensagem ao mesmo tempo.</p>
       </div>
@@ -131,210 +292,191 @@
           </div>
         </article>
       </div>
+      <p class="small mt32 rv" style="max-width:66ch">O SET organiza os dados e mostra o que mudou. A decisão continua sendo do treinador.</p>
     </div>
   </section>
 
-  <!-- ECOSSISTEMA (teaser) -->
-  <section class="band paper" aria-labelledby="eco-t">
-    <div class="wrap">
-      <div class="sec-head rv">
-        <p class="eyebrow">Ecossistema</p>
-        <h2 id="eco-t">Um produto para cada parte do dia do atleta.</h2>
-        <p class="lead">Do check-in ao vídeo da luta. Cada módulo resolve um problema e conversa com os outros.</p>
-      </div>
-
-      <div class="grid g3" id="eco-teaser"></div>
-
-      <div class="mt32 rv">
-        <a class="linkarrow" href="ecossistema.html">Ver o ecossistema completo, módulo por módulo <span class="arw">→</span></a>
-      </div>
-    </div>
-  </section>
-
-  <!-- POR QUE SET -->
-  <section class="band dark" aria-labelledby="pq-t">
-    <div class="wrap">
-      <div class="sec-head rv">
-        <p class="eyebrow">Por que SET</p>
-        <h2 id="pq-t">A mesma equipe. Duas rotinas.</h2>
-        <p class="lead">Não é sobre ter mais ferramenta. É sobre a informação chegar inteira em quem decide.</p>
-      </div>
-
-      <div class="compare rv">
-        <div class="pane pane--before">
-          <span class="pane__label">Sem o SET</span>
-          <h3 style="color:#0A0A0A">Cada informação num lugar</h3>
-          <div class="mess">
-            <div class="mess__item" style="--tilt:-.7deg">📄 <span>Planilha de carga de <b>março</b>, última edição há 19 dias</span></div>
-            <div class="mess__item" style="--tilt:.5deg">💬 <span>“Quem tá com dor no joelho?” — <b>grupo de 47 pessoas</b></span></div>
-            <div class="mess__item" style="--tilt:-.4deg">📓 <span>Caderno do check-in, <b>página 62</b></span></div>
-            <div class="mess__item" style="--tilt:.8deg">🎥 <span>Vídeo da luta no <b>celular do auxiliar</b></span></div>
-            <div class="mess__item" style="--tilt:-.6deg">📋 <span>Avaliação física em <b>PDF solto no e-mail</b></span></div>
-          </div>
-        </div>
-
-        <div class="pane pane--after">
-          <span class="pane__label">Com o SET</span>
-          <h3>Uma rotina só</h3>
-          <div class="mess">
-            <div class="mess__item">📊 <span><b>Carga e prontidão</b> atualizadas no painel do dia</span></div>
-            <div class="mess__item">🩺 <span><b>Dor e lesão</b> registradas por região e liberadas para o treino</span></div>
-            <div class="mess__item">✅ <span><b>Check-in</b> respondido pelo atleta e lido pela comissão</span></div>
-            <div class="mess__item">🎬 <span><b>Vídeo e scout</b> arquivados no perfil do atleta</span></div>
-            <div class="mess__item">📈 <span><b>Histórico</b> comparado com o próprio atleta, não com a média</span></div>
-          </div>
-        </div>
-      </div>
-
-      <p class="small mt24 rv" style="max-width:66ch">Exemplo de rotina para mostrar a diferença de organização. Não representa resultado garantido nem desempenho de equipe específica.</p>
-
-      <div class="mt48 rv">
-        <div class="flex between center wrapf gap12" style="margin-bottom:18px">
-          <div>
-            <p class="eyebrow">Do check-in à decisão</p>
-            <h3 style="margin-top:8px;font-size:clamp(20px,2.4vw,28px)">Veja o caminho de um check-in fictício.</h3>
-          </div>
-          <button class="btn btn--ghost btn--sm" id="pq-run">Rodar o exemplo</button>
-        </div>
-        <div class="demo" id="pq-demo" aria-live="polite">
-          <p class="small" style="color:#9AA4B4">Clique em "Rodar o exemplo" para acompanhar o mesmo dado passando por três pessoas.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- EXPERIMENTE -->
-  <section class="band paper" aria-labelledby="exp-t">
-    <div class="wrap">
-      <div class="sec-head rv">
-        <p class="eyebrow">Experimente antes de contratar</p>
-        <h2 id="exp-t">Entre na rotina sem criar conta.</h2>
-        <p class="lead">Três demonstrações com dados fictícios. Nada é enviado para o banco de dados do app.</p>
-      </div>
-
-      <div class="grid g3">
-        <a class="card rv" href="atleta.html" data-d="1" style="display:block">
-          <span class="kicker">Demonstração 01</span>
-          <h4>Um dia na vida do atleta</h4>
-          <p>Siga do despertar à competição. Responda o check-in, aponte onde dói e veja a evolução fictícia.</p>
-          <p class="mt16"><span class="linkarrow">Abrir <span class="arw">→</span></span></p>
-        </a>
-        <a class="card rv" href="comissao.html" data-d="2" style="display:block">
-          <span class="kicker">Demonstração 02</span>
-          <h4>O painel da comissão</h4>
-          <p>12 atletas fictícios, cinco funções profissionais e os indicadores que cada uma realmente usa.</p>
-          <p class="mt16"><span class="linkarrow">Abrir <span class="arw">→</span></span></p>
-        </a>
-        <a class="card rv" href="modulos.html" data-d="3" style="display:block">
-          <span class="kicker">Demonstração 03</span>
-          <h4>Os módulos por dentro</h4>
-          <p>Motion, Scout, Jump, Reaction, TV, Play, Connect, AI e Student. Cada um com uma demo navegável.</p>
-          <p class="mt16"><span class="linkarrow">Abrir <span class="arw">→</span></span></p>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- MODALIDADES -->
-  <section class="band dark-2" aria-labelledby="mod-t">
-    <div class="wrap">
-      <div class="sec-head rv">
-        <p class="eyebrow">Modalidades</p>
-        <h2 id="mod-t">Uma marca para todo esporte.</h2>
-        <p class="lead">O SET nasceu no taekwondo. A estrutura serve a qualquer modalidade que viva de treino, carga e vídeo.</p>
-      </div>
-      <div class="grid g3" id="sports-strip"></div>
-      <div class="mt32 rv"><a class="linkarrow" href="modalidades.html">Explorar as modalidades <span class="arw">→</span></a></div>
-    </div>
-  </section>
-
-  <!-- PLANOS -->
-  <section class="band paper" aria-labelledby="pl-t">
+  <!-- 6. PLANOS -->
+  <section class="band paper" id="planos" aria-labelledby="pl-t">
     <div class="wrap">
       <div class="sec-head rv">
         <p class="eyebrow">Planos</p>
         <h2 id="pl-t">Do atleta individual à equipe inteira.</h2>
-        <p class="lead">Preços de planejamento comercial, revisáveis antes do lançamento. A contratação acontece por solicitação de acesso enquanto a estrutura comercial não está aberta.</p>
+        <p class="lead">Preços válidos até 31/01/2027.</p>
       </div>
-      <div class="grid g3" id="plans-strip"></div>
+
+      <div class="tbl-wrap rv">
+        <table class="ptbl">
+          <thead>
+            <tr>
+              <th>Plano</th>
+              <th class="num">Mensal</th>
+              <th class="num anual">Anual <span class="tag-20">−20%</span></th>
+              <th>Para quem e o que o acesso inclui</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-l="Plano"><b>SET Atleta Base</b></td>
+              <td class="num" data-l="Mensal">R$ 39,90</td>
+              <td class="num anual" data-l="Anual"><b>R$ 31,92</b>/mês</td>
+              <td data-l="Inclui">Atleta individual</td>
+            </tr>
+            <tr>
+              <td data-l="Plano"><b>SET Atleta Pro</b></td>
+              <td class="num" data-l="Mensal">R$ 79,90</td>
+              <td class="num anual" data-l="Anual"><b>R$ 63,92</b>/mês</td>
+              <td data-l="Inclui">Atleta individual</td>
+            </tr>
+            <tr>
+              <td data-l="Plano"><b>SET Profissional</b></td>
+              <td class="num" data-l="Mensal">R$ 99,90</td>
+              <td class="num anual" data-l="Anual"><b>R$ 79,92</b>/mês</td>
+              <td data-l="Inclui">Preparador, fisio, nutri, analista</td>
+            </tr>
+            <tr>
+              <td data-l="Plano"><b>SET Geral Básico</b><small>Equipe</small></td>
+              <td class="num" data-l="Mensal">R$ 249,00</td>
+              <td class="num anual" data-l="Anual"><b>R$ 199,20</b>/mês</td>
+              <td data-l="Inclui">Equipe — comporta <b>até 25 atletas</b></td>
+            </tr>
+            <tr>
+              <td data-l="Plano"><b>SET Pro (Avançado)</b><small>Equipe</small></td>
+              <td class="num" data-l="Mensal">R$ 449,00</td>
+              <td class="num anual" data-l="Anual"><b>R$ 359,20</b>/mês</td>
+              <td data-l="Inclui">Equipe — até <b>60 atletas</b> e <b>5 profissionais da comissão</b> no mesmo painel. Inclui Scout, Physio e Nutri.</td>
+            </tr>
+            <tr>
+              <td data-l="Plano"><b>SET Student</b></td>
+              <td class="num" data-l="Mensal">Gratuito</td>
+              <td class="num anual" data-l="Anual">Gratuito</td>
+              <td data-l="Inclui">Só para estudante ou educador com verificação de matrícula</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="small mt16 rv" style="opacity:.8"><b>Um acesso</b> é uma pessoa com login: um atleta ou um profissional da comissão.</p>
       <div class="mt32 rv"><a class="linkarrow" href="planos.html">Comparar planos e calcular atletas <span class="arw">→</span></a></div>
     </div>
   </section>
 
-  <!-- CTA -->
-  <section class="band cta-final">
+  <!-- 7. CTA PRINCIPAL -->
+  <section class="band cta-final" id="teste">
     <img src="https://set-plataforma-teste.vercel.app/img/arena.jpg" alt="" aria-hidden="true">
     <div class="wrap">
-      <p class="eyebrow">Comece agora</p>
-      <h2>O futuro do esporte começa aqui.</h2>
-      <p class="lead">Escolha o plano, simule o custo da sua equipe e solicite o acesso. Sem cobrança nesta etapa.</p>
+      <p class="eyebrow">Teste com a sua equipe</p>
+      <h2>Teste o SET com a sua equipe.</h2>
+      <p class="lead">R$ 17,50 por 14 dias, 5 acessos. Se fechar, os R$ 17,50 são abatidos na primeira fatura.</p>
       <div class="cta">
-        <a class="btn btn--white" href="planos.html#interest">Solicitar acesso <span class="arw">→</span></a>
-        <a class="btn btn--ghost" href="ecossistema.html">Explorar o ecossistema</a>
+        <a class="btn btn--white" id="btn-teste" href="https://wa.me/5584920079552?text=Quero%20testar%20o%20SET%20com%20a%20minha%20equipe%20(R%24%2017%2C50%20por%2014%20dias%2C%205%20acessos)." target="_blank" rel="noopener">Quero testar <span class="arw">→</span></a>
       </div>
       <p class="small mt16">Prefere falar direto? WhatsApp <a href="https://wa.me/5584920079552" target="_blank" rel="noopener"><b>(84) 92007-9552</b></a> · <a href="mailto:setinteligenciaesportiva@gmail.com">setinteligenciaesportiva@gmail.com</a></p>
     </div>
   </section>
 
+  <!-- 8. FAQ -->
+  <section class="band dark" id="faq" aria-labelledby="faq-t">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <p class="eyebrow">Dúvidas</p>
+        <h2 id="faq-t">Perguntas rápidas.</h2>
+      </div>
+      <div class="acc rv">
+        <div class="acc__item"><button class="acc__btn">O atleta precisa instalar aplicativo?<i>+</i></button>
+          <div class="acc__body" hidden>Não. O SET é web instalável (PWA): abre no navegador do celular e pode ser adicionado à tela inicial. Não passa por loja de aplicativos.</div></div>
+        <div class="acc__item"><button class="acc__btn">Como funciona o check-in?<i>+</i></button>
+          <div class="acc__body" hidden>O atleta responde sono, dor e disposição pelo celular, ao acordar e antes do treino. A resposta aparece no painel da comissão em segundos.</div></div>
+        <div class="acc__item"><button class="acc__btn">O que é um acesso?<i>+</i></button>
+          <div class="acc__body" hidden>Um acesso é uma pessoa com login: um atleta ou um profissional da comissão. O teste inclui 5 acessos.</div></div>
+        <div class="acc__item"><button class="acc__btn">Posso cancelar?<i>+</i></button>
+          <div class="acc__body" hidden>Sim. O teste de 14 dias não renova sozinho: termina e você decide se segue. Depois de assinar, o cancelamento pode ser pedido a qualquer momento, antes da próxima renovação.</div></div>
+        <div class="acc__item"><button class="acc__btn">Quem dá o suporte?<i>+</i></button>
+          <div class="acc__body" hidden>A equipe do SET, por WhatsApp <a href="https://wa.me/5584920079552" target="_blank" rel="noopener"><b>(84) 92007-9552</b></a> ou pelo e-mail <a href="mailto:setinteligenciaesportiva@gmail.com">setinteligenciaesportiva@gmail.com</a>.</div></div>
+      </div>
+    </div>
+  </section>
+
 </main>
 
-<div id="site-foot"></div>
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="index.html" aria-label="SET" id="foot-logo"></a>
+        <p>Inteligência esportiva para atletas, treinadores e equipes. A evolução do esporte.</p>
+      </div>
+      <div>
+        <h5>Produto</h5>
+        <ul>
+          <li><a href="ecossistema.html">Ecossistema</a></li>
+          <li><a href="modulos.html">Experiências</a></li>
+          <li><a href="comissao.html">Painel da comissão</a></li>
+          <li><a href="student.html">SET Student</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Comercial</h5>
+        <ul>
+          <li><a href="planos.html">Planos</a></li>
+          <li><a href="planos.html#calc">Calculadora</a></li>
+          <li><a href="planos.html#compare">Comparador</a></li>
+          <li><a href="https://wa.me/5584920079552" target="_blank" rel="noopener">Quero testar</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>SET</h5>
+        <ul>
+          <li><a href="embaixador.html">Seja embaixador</a></li>
+          <li><a href="modalidades.html">Modalidades</a></li>
+          <li><a href="https://kihap-tpf.vercel.app/site/">Entrar no app</a></li>
+          <li><a href="admin.html">Área administrativa</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot__bottom">
+      <span>SET · Sports · Evolution · Technology</span>
+      <span>WhatsApp <a href="https://wa.me/5584920079552" target="_blank" rel="noopener">(84) 92007-9552</a> · <a href="mailto:setinteligenciaesportiva@gmail.com">setinteligenciaesportiva@gmail.com</a></span>
+      <span>As demonstrações usam dados de exemplo.</span>
+    </div>
+  </div>
+</footer>
 
 <script src="js/set-core.js"></script>
 <script>
 (function(){
   const S = window.SET;
+  S.$('#foot-logo').innerHTML = S.LOGO;
 
-  // teaser do ecossistema: 6 destaques
-  const picks = ['gestao','monitoramento','scout','motion','connect','student'];
-  S.$('#eco-teaser').innerHTML = picks.map(id=>{
-    const m = S.MODULES.find(x=>x.id===id);
-    const st = S.ST[m.st];
-    return `<article class="card rv">
-      <div class="flex between center gap12" style="margin-bottom:10px">
-        <span class="kicker mb0" style="margin:0">${m.grp}</span>
-        <span class="badge ${st.c}">${st.t}</span>
-      </div>
-      <h4>${m.n}</h4>
-      <p>${m.d}</p>
-    </article>`;
-  }).join('');
+  // caminho único: o botão do topo leva ao teste de R$ 17,50
+  // (o cabeçalho é montado pelo set-core.js depois, então espera ele existir)
+  function fixTop(){
+    S.$$('.top .actions a.btn, .sheet-foot a.btn--white').forEach(a=>{
+      a.href = '#teste'; a.textContent = 'Quero testar';
+    });
+    S.$$('.navlinks a, .sheet a').forEach(a=>{
+      if (a.getAttribute('href') === 'planos.html#interest') { a.href = 'planos.html'; }
+    });
+  }
+  fixTop();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fixTop);
+  window.addEventListener('load', fixTop);
 
-  // modalidades
-  S.$('#sports-strip').innerHTML = S.SPORTS.slice(0,3).map(s=>`
-    <a class="card rv" href="modalidades.html#${s.id}" style="display:block;padding:0;overflow:hidden">
-      <img src="${s.img}" alt="Atleta de ${s.n}" loading="lazy" style="aspect-ratio:16/10;object-fit:cover;width:100%">
-      <div style="padding:20px">
-        <div class="flex between center gap8" style="margin-bottom:8px">
-          <h4 style="margin:0">${s.n}</h4>
-          <span class="badge ${S.ST[s.st].c}">${S.ST[s.st].t}</span>
-        </div>
-        <p style="font-size:14px">${s.d}</p>
-      </div>
-    </a>`).join('');
+  // acordeão do FAQ
+  S.$$('.acc__btn').forEach(b=>b.addEventListener('click',()=>{
+    const body = b.nextElementSibling;
+    const open = !body.hidden;
+    body.hidden = open;
+    b.querySelector('i').textContent = open ? '+' : '–';
+  }));
 
-  // planos resumidos
-  const show = ['atleta-base','geral-basico','geral-avancado'];
-  S.$('#plans-strip').innerHTML = show.map(id=>{
-    const p = S.PLANS.find(x=>x.id===id);
-    return `<article class="card rv">
-      <span class="kicker">${p.who}</span>
-      <h4>${p.n}</h4>
-      <p style="margin:6px 0 14px">${p.d}</p>
-      <div style="font-size:clamp(26px,3vw,34px);font-weight:800;letter-spacing:-.04em">${S.brl(p.p)}<span style="font-size:13px;font-weight:700;opacity:.5;letter-spacing:0"> ${p.unit}</span></div>
-      ${p.pa?`<p class="small" style="margin-top:2px;opacity:.7">No anual: ${S.brl(p.pa)}/mês</p>`:''}
-      <ul class="marks">${p.f.slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul>
-      ${p.incl?`<p class="small mt16">Inclui até ${p.incl} atletas</p>`:''}
-    </article>`;
-  }).join('');
-
-  // re-observa os reveals criados
+  // observa os reveals criados
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(en=>{
     en.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target) } });
   },{rootMargin:'0px 0px -8% 0px',threshold:.12}) : null;
   S.$$('.rv:not(.in)').forEach(el=> io ? io.observe(el) : el.classList.add('in'));
 
-  // demonstração do check-in
+  // exemplo do check-in (mesmo do bloco de dor)
   const STEPS = [
     ['07:10','Atleta','Check-in respondido: sono bom, disposição boa, sem dor.','badge--live'],
     ['07:11','Painel','O dado entra na prontidão do dia e aparece para a comissão.','badge--live'],
@@ -355,7 +497,7 @@
         requestAnimationFrame(()=>{ d.style.opacity='1' });
         if (i === STEPS.length-1) {
           setTimeout(()=>{
-            box.insertAdjacentHTML('beforeend', `<p class="small mt16" style="color:#9AA4B4">Mesmo dado, cinco leituras, nenhuma planilha. Exemplo ilustrativo com dados fictícios.</p>`);
+            box.insertAdjacentHTML('beforeend', `<p class="small mt16" style="color:#9AA4B4">Mesmo dado, cinco leituras, nenhuma planilha. Exemplo ilustrativo.</p>`);
           }, 420);
         }
       }, i*620);
